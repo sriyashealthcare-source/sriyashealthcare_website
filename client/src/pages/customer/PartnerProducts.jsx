@@ -657,7 +657,7 @@ export default function PartnerProducts({ categorySlugProp = null, subcategorySl
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M13 8H3M7 12l-4-4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  <span>← Back to {brand.name} Categories</span>
+                  <span>Back to {brand.name} Categories</span>
                 </Link>
 
                 <div className="drilldown-header">
@@ -733,7 +733,7 @@ export default function PartnerProducts({ categorySlugProp = null, subcategorySl
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M13 8H3M7 12l-4-4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  <span>← Back to {activeCategory.name} Subcategories</span>
+                  <span>Back to {activeCategory.name} Subcategories</span>
                 </Link>
 
                 {/* Sibling Subcategories Switcher Pills */}
@@ -793,7 +793,7 @@ export default function PartnerProducts({ categorySlugProp = null, subcategorySl
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M13 8H3M7 12l-4-4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  <span>← Back to {brand.name} Categories</span>
+                  <span>Back to {brand.name} Categories</span>
                 </Link>
 
                 <div className="drilldown-header" style={{ marginBottom: '22px' }}>

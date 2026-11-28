@@ -28,11 +28,11 @@ console.log('✓ "Click to enlarge" badge has explicit onClick trigger and aria-
 assert(contactSrc.includes('createPortal(') && contactSrc.includes('document.body'), 'Lightbox must render via createPortal to document.body');
 console.log('✓ Lightbox renders directly into document.body via React Portal.');
 
-// Check "← Back to Contact Page" button
+// Check "Back to Contact Page" button
 assert(contactSrc.includes('className="office-lightbox-back-btn"'), 'office-lightbox-back-btn must exist in topbar');
-assert(contactSrc.includes('← Back to Contact Page'), 'Top-left back button must have "← Back to Contact Page" text');
+assert(contactSrc.includes('Back to Contact Page'), 'Top-left back button must have "Back to Contact Page" text');
 assert(contactSrc.includes('onClick={closeLightbox}'), 'Back button must close the lightbox');
-console.log('✓ Prominent "← Back to Contact Page" button present in lightbox topbar.');
+console.log('✓ Prominent "Back to Contact Page" button present in lightbox topbar.');
 
 // Check top-right close button
 assert(contactSrc.includes('className="office-lightbox-close"'), 'office-lightbox-close button must exist');
