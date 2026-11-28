@@ -99,6 +99,7 @@ export function SriyasOuterOrbit({ style }) {
             cy="440"
             r="430"
             className="sriyas-outer-ring-circle"
+            vectorEffect="non-scaling-stroke"
           />
           <g className="sriyas-outer-dot-rotator">
             {/* Subtle outer glow */}
@@ -170,6 +171,7 @@ export default function SriyasOrbitalLogo({
                   cy="230"
                   r="48"
                   className="sriyas-inner-ring-circle"
+                  vectorEffect="non-scaling-stroke"
                 />
                 <g className="sriyas-inner-dot-rotator">
                   {/* Subtle outer glow */}

@@ -555,6 +555,7 @@
   width: clamp(430px, 46vw, 460px);
   height: clamp(430px, 46vw, 460px);
   aspect-ratio: 1 / 1;
+  border-radius: 50%;
   pointer-events: none;
   z-index: 1;
   display: flex;
@@ -594,13 +595,14 @@
 .sriyas-outer-orbital-wrap {
   position: absolute;
   left: 50%;
-  top: 57%;
+  top: 55.5%;
   transform: translate(-50%, -50%);
   width: min(740px, 82vh);
   height: min(740px, 82vh);
   max-width: 92vw;
   max-height: 92vw;
   aspect-ratio: 1 / 1;
+  border-radius: 50%;
   pointer-events: none;
   z-index: 1;
   display: flex;
@@ -3039,12 +3041,15 @@
     width: clamp(340px, 46vw, 440px);
     height: clamp(340px, 46vw, 440px);
     aspect-ratio: 1 / 1;
+    border-radius: 50%;
   }
 
   .sriyas-outer-orbital-wrap {
-    top: 56%;
+    top: 55.5%;
     width: clamp(340px, 88vw, 540px);
     height: clamp(340px, 88vw, 540px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
   }
 
   .hp-hero-emblem-slot {
@@ -3112,12 +3117,15 @@
     width: clamp(290px, 86vw, 310px);
     height: clamp(290px, 86vw, 310px);
     aspect-ratio: 1 / 1;
+    border-radius: 50%;
   }
 
   .sriyas-outer-orbital-wrap {
-    top: 55%;
+    top: 55.5%;
     width: clamp(300px, 88vw, 360px);
     height: clamp(300px, 88vw, 360px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
   }
 
   .hp-hero-emblem-slot {

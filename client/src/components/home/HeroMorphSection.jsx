@@ -346,10 +346,10 @@ export default function HeroMorphSection({
         <div className="hp-hero-grid-texture" />
       </div>
 
-      {/* Large Outer Circle Orbit centered on the hero screen */}
-      <SriyasOuterOrbit style={{ opacity: auraOpacity }} />
-
       <div className="hp-hero-inner">
+        {/* Large Outer Circle Orbit anchored directly to centered hero content container */}
+        <SriyasOuterOrbit style={{ opacity: auraOpacity }} />
+
         {/* Sriyas Healthcare Two-Stage Orbital Logo System */}
         <SriyasOrbitalLogo
           logoUrl={logoUrl}
