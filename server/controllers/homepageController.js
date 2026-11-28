@@ -101,6 +101,31 @@ function normalizeSectionOrder(rawOrder) {
   return result;
 }
 
+function sanitizeHeroBackgroundImages(rawImages) {
+  if (!Array.isArray(rawImages)) return [];
+  return rawImages
+    .slice(0, 24)
+    .map((img, idx) => {
+      const item = img && typeof img === 'object' ? img : {};
+      const media = cleanMediaRef(item);
+      return {
+        id: cleanText(item.id, '', 80) || makeItemId('hero-bg'),
+        url: media.url,
+        publicId: media.publicId,
+        mobileUrl: media.mobileUrl,
+        mobilePublicId: media.mobilePublicId,
+        alt: media.alt || 'Sriyas Healthcare hero background',
+        caption: cleanText(item.caption, '', 280),
+        focalPoint: media.focalPoint,
+        aspectRatio: media.aspectRatio || '16/9',
+        displayOrder: Number.isFinite(Number(item.displayOrder)) ? Number(item.displayOrder) : idx + 1,
+        isActive: cleanBool(item.isActive, true)
+      };
+    })
+    .filter((img) => Boolean(img.url))
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+}
+
 function sanitizeAboutImages(rawImages) {
   if (!Array.isArray(rawImages)) return [];
   const allowedSizes = new Set(['primary', 'secondary', 'accent']);
@@ -282,7 +307,12 @@ function sanitizeSnapshot(rawInput, fallbackSnapshot) {
       showValues: cleanBool(heroIn.showValues, base.hero.showValues),
       showSecondaryCta: cleanBool(heroIn.showSecondaryCta, base.hero.showSecondaryCta),
       logo: cleanMediaRef(heroIn.logo, base.hero.logo),
-      backgroundImage: cleanMediaRef(heroIn.backgroundImage, base.hero.backgroundImage)
+      backgroundImage: cleanMediaRef(heroIn.backgroundImage, base.hero.backgroundImage),
+      backgroundImages: Array.isArray(heroIn.backgroundImages)
+        ? sanitizeHeroBackgroundImages(heroIn.backgroundImages)
+        : (base.hero && Array.isArray(base.hero.backgroundImages)
+            ? sanitizeHeroBackgroundImages(base.hero.backgroundImages)
+            : [])
     },
     about: {
       enabled: cleanBool(aboutIn.enabled, base.about.enabled),

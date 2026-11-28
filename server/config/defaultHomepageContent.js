@@ -46,7 +46,22 @@ function createDefaultHomepagePayload() {
         alt: 'Sriyas Healthcare leadership and global partner delegation',
         focalPoint: 'center center',
         aspectRatio: '16/9'
-      }
+      },
+      backgroundImages: [
+        {
+          id: 'hero-bg-group-delegation',
+          url: 'https://res.cloudinary.com/pgjzw0zu/image/upload/v1795106414/sriyas-healthcare/general/file_dmyw9r.jpg',
+          publicId: 'sriyas-healthcare/general/file_dmyw9r',
+          mobileUrl: '',
+          mobilePublicId: '',
+          alt: 'Sriyas Healthcare leadership and global partner delegation',
+          caption: 'Global Manufacturer Alliances & Corporate Delegation',
+          focalPoint: 'center center',
+          aspectRatio: '16/9',
+          displayOrder: 1,
+          isActive: true
+        }
+      ]
     },
     about: {
       enabled: true,
@@ -571,6 +586,21 @@ function upgradeLegacySnapshotIfNeeded(snapshot) {
     if (!out.hero.companyName) out.hero.companyName = defaults.hero.companyName;
     if (!out.hero.companySubtitle) out.hero.companySubtitle = defaults.hero.companySubtitle;
     if (!out.hero.logo?.url) out.hero.logo = defaults.hero.logo;
+    if (!Array.isArray(out.hero.backgroundImages) || out.hero.backgroundImages.length === 0) {
+      if (out.hero.backgroundImage?.url) {
+        out.hero.backgroundImages = [
+          {
+            id: 'hero-bg-default',
+            ...out.hero.backgroundImage,
+            caption: out.hero.backgroundImage.alt || 'Sriyas Healthcare hero background',
+            displayOrder: 1,
+            isActive: true
+          }
+        ];
+      } else {
+        out.hero.backgroundImages = deepClone(defaults.hero.backgroundImages);
+      }
+    }
   }
 
   if (out.about) {
@@ -658,7 +688,9 @@ async function ensureHomepageInitialized() {
       !plain.draft?.workplace ||
       !plain.published?.leadership ||
       !plain.published?.statistics ||
-      !plain.published?.animationSettings
+      !plain.published?.animationSettings ||
+      !Array.isArray(plain.published?.hero?.backgroundImages) ||
+      plain.published?.hero?.backgroundImages?.length === 0
     ) {
       const nextDraft = upgradeLegacySnapshotIfNeeded(plain.draft);
       const nextPublished = upgradeLegacySnapshotIfNeeded(plain.published);

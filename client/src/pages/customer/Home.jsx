@@ -34,7 +34,18 @@ const FALLBACK_HOMEPAGE = {
       url: 'https://res.cloudinary.com/pgjzw0zu/image/upload/v1795106414/sriyas-healthcare/general/file_dmyw9r.jpg',
       publicId: 'sriyas-healthcare/general/file_dmyw9r',
       alt: 'Sriyas Healthcare leadership and global partner delegation'
-    }
+    },
+    backgroundImages: [
+      {
+        id: 'hero-bg-group-delegation',
+        url: 'https://res.cloudinary.com/pgjzw0zu/image/upload/v1795106414/sriyas-healthcare/general/file_dmyw9r.jpg',
+        publicId: 'sriyas-healthcare/general/file_dmyw9r',
+        alt: 'Sriyas Healthcare leadership and global partner delegation',
+        caption: 'Global Manufacturer Alliances & Corporate Delegation',
+        displayOrder: 1,
+        isActive: true
+      }
+    ]
   },
   about: {
     enabled: true,

@@ -13,6 +13,23 @@ const mediaRefSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const heroBackgroundImageSchema = new mongoose.Schema(
+  {
+    id: { type: String, required: true, trim: true },
+    url: { type: String, trim: true, default: '' },
+    publicId: { type: String, trim: true, default: '' },
+    mobileUrl: { type: String, trim: true, default: '' },
+    mobilePublicId: { type: String, trim: true, default: '' },
+    alt: { type: String, trim: true, default: '' },
+    caption: { type: String, trim: true, default: '' },
+    focalPoint: { type: String, trim: true, default: 'center center' },
+    aspectRatio: { type: String, trim: true, default: '16/9' },
+    displayOrder: { type: Number, default: 0 },
+    isActive: { type: Boolean, default: true }
+  },
+  { _id: false }
+);
+
 const aboutImageSchema = new mongoose.Schema(
   {
     id: { type: String, required: true, trim: true },
@@ -197,6 +214,10 @@ const homepageSnapshotSchema = new mongoose.Schema(
       backgroundImage: {
         type: mediaRefSchema,
         default: () => ({})
+      },
+      backgroundImages: {
+        type: [heroBackgroundImageSchema],
+        default: () => []
       }
     },
     about: {

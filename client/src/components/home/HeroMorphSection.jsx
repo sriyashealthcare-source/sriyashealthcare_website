@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useEffect, useRef, useState, useCallback } from 'react';
+import React, { useLayoutEffect, useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { resolveAssetUrl } from '../../utils/session';
 import { SRIYAS_EMBLEM_URL } from '../../utils/cloudinaryAssets';
 import { useHomepageScroll } from '../../context/HomepageScrollContext';
@@ -49,6 +49,54 @@ export default function HeroMorphSection({
 
   const logoUrl = resolveAssetUrl(hero.logo?.url || SRIYAS_EMBLEM_URL);
   const logoAlt = hero.logo?.alt || 'Sriyas Healthcare Pvt Ltd Emblem';
+
+  const defaultHeroImage = useMemo(
+    () => ({
+      id: 'hero-bg-group-delegation',
+      url: 'https://res.cloudinary.com/pgjzw0zu/image/upload/v1795106414/sriyas-healthcare/general/file_dmyw9r.jpg',
+      publicId: 'sriyas-healthcare/general/file_dmyw9r',
+      alt: 'Sriyas Healthcare leadership and global partner delegation',
+      caption: 'Global Manufacturer Alliances & Corporate Delegation',
+      focalPoint: 'center center',
+      aspectRatio: '16/9',
+      displayOrder: 1,
+      isActive: true
+    }),
+    []
+  );
+
+  const backgroundImages = useMemo(() => {
+    if (Array.isArray(hero.backgroundImages)) {
+      const activeList = hero.backgroundImages
+        .filter((img) => img && img.isActive !== false && Boolean(img.url))
+        .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+      if (activeList.length > 0) return activeList;
+      if (hero.backgroundImages.length === 0 && !hero.backgroundImage?.url) {
+        return [];
+      }
+    }
+    if (hero.backgroundImage?.url) {
+      return [
+        {
+          id: 'hero-bg-legacy',
+          ...hero.backgroundImage,
+          displayOrder: 1,
+          isActive: true
+        }
+      ];
+    }
+    return [defaultHeroImage];
+  }, [hero.backgroundImages, hero.backgroundImage, defaultHeroImage]);
+
+  const [cycleIndex, setCycleIndex] = useState(0);
+
+  useEffect(() => {
+    if (backgroundImages.length === 0) return undefined;
+    const interval = setInterval(() => {
+      setCycleIndex((prev) => (prev + 1) % (backgroundImages.length * 2));
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [backgroundImages.length]);
 
   const useFixedMorph = !isPreview && isMorphEnabled;
 
@@ -260,18 +308,35 @@ export default function HeroMorphSection({
       id="hero"
       aria-label="Sriyas Healthcare Introduction"
     >
-      {/* Customizable Background Photography / Architectural Accent */}
-      {hero.backgroundImage?.url && (
+      {/* Alternating Hero Background Slideshow Gallery (Photo 3s -> Clean White 3s) */}
+      {backgroundImages.length > 0 && (
         <div
-          className="hp-hero-custom-bg"
+          className="hp-hero-slideshow-wrap"
           aria-hidden="true"
-          style={{ opacity: Math.min(0.28, auraOpacity * 0.28) }}
+          style={{ opacity: auraOpacity }}
         >
-          <ResponsiveMediaImage
-            media={hero.backgroundImage}
-            forceMobile={forceMobile}
-            loading="eager"
-          />
+          {backgroundImages.map((img, idx) => {
+            const isPhotoStep = cycleIndex % 2 === 0;
+            const isThisPhotoActive = isPhotoStep && Math.floor(cycleIndex / 2) === idx;
+
+            return (
+              <div
+                key={img.id || idx}
+                className="hp-hero-slide-item"
+                style={{
+                  opacity: isThisPhotoActive ? 0.28 : 0,
+                  transition: 'opacity 1.1s ease-in-out',
+                  pointerEvents: 'none'
+                }}
+              >
+                <ResponsiveMediaImage
+                  media={img}
+                  forceMobile={forceMobile}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                />
+              </div>
+            );
+          })}
         </div>
       )}
 
