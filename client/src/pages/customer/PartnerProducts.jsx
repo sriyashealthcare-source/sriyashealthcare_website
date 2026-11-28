@@ -152,12 +152,15 @@ export default function PartnerProducts({ categorySlugProp = null, subcategorySl
       categories.find(
         (c) => {
           const s = String(c.slug || '').toLowerCase();
+          const n = String(c.name || '').toLowerCase();
           return (
             s === target ||
             String(c._id) === effectiveCategorySlug ||
-            (target === 'dolphin-mesh' && (s === 'futura-medtech-dolphin-mesh' || c.name === 'Dolphin Mesh')) ||
-            (target === 'dolphin-sutures' && (s === 'futura-medtech-dolphin-sutures' || c.name === 'Dolphin Sutures')) ||
-            (target === 'skin-staplers-tackers' && (s === 'futura-medtech-skin-staplers-tackers' || c.name === 'Skin Staplers & Tackers'))
+            (target === 'dolphin-mesh' && (s === 'futura-medtech-dolphin-mesh' || n.includes('dolphin mesh'))) ||
+            (target === 'dolphin-sutures' && (s === 'futura-medtech-dolphin-sutures' || n.includes('dolphin sutures'))) ||
+            (target === 'skin-staplers-tackers' && (s === 'futura-medtech-skin-staplers-tackers' || n.includes('staplers') || s.includes('skin-staplers-tackers'))) ||
+            ((target === 'dolphin-clips' || target === 'clips-appliers') && (s === 'dolphin-clips' || s === 'dolphin-sutures-clips-appliers' || s === 'clips-appliers' || n.includes('clip'))) ||
+            ((target === 'dolphin-hemostats' || target === 'hemostats') && (s === 'dolphin-hemostats' || s === 'dolphin-sutures-hemostats' || s === 'hemostats' || n.includes('hemostat')))
           );
         }
       ) || null
@@ -217,6 +220,8 @@ export default function PartnerProducts({ categorySlugProp = null, subcategorySl
   // Helper: count products under a top-level category (including all child subcategories)
   const getCategoryProductCount = (cat) => {
     const catIdStr = String(cat._id);
+    const catName = String(cat.name || '').toLowerCase();
+    const catSlug = String(cat.slug || '').toLowerCase();
     const childIds = new Set(
       categories
         .filter((c) => String(c.parentCategory?._id || c.parentCategory) === catIdStr)
@@ -225,7 +230,15 @@ export default function PartnerProducts({ categorySlugProp = null, subcategorySl
     return products.filter((p) => {
       const pCat = String(p.category?._id || p.category || '');
       const pSub = String(p.subcategory?._id || p.subcategory || '');
-      return pCat === catIdStr || childIds.has(pSub) || pSub === catIdStr;
+      const pCatSlug = String(p.category?.slug || '').toLowerCase();
+      const pSubSlug = String(p.subcategory?.slug || '').toLowerCase();
+      return (
+        pCat === catIdStr ||
+        childIds.has(pSub) ||
+        pSub === catIdStr ||
+        (catName.includes('clip') && (pCatSlug.includes('clip') || pSubSlug.includes('clip') || p.slug === 'polymer-clips' || p.slug === 'titanium-clips')) ||
+        (catName.includes('hemostat') && (pCatSlug.includes('hemostat') || pSubSlug.includes('hemostat') || p.slug === 'hemostax' || p.slug === 'bone-wax'))
+      );
     }).length;
   };
 
@@ -265,9 +278,19 @@ export default function PartnerProducts({ categorySlugProp = null, subcategorySl
       });
     } else if (activeCategory && !hasSubcategories) {
       const catIdStr = String(activeCategory._id);
+      const catName = String(activeCategory.name || '').toLowerCase();
+      const catSlug = String(activeCategory.slug || '').toLowerCase();
       result = result.filter((p) => {
         const pCat = String(p.category?._id || p.category || '');
-        return pCat === catIdStr;
+        const pSub = String(p.subcategory?._id || p.subcategory || '');
+        const pCatSlug = String(p.category?.slug || '').toLowerCase();
+        const pSubSlug = String(p.subcategory?.slug || '').toLowerCase();
+        return (
+          pCat === catIdStr ||
+          pSub === catIdStr ||
+          (catName.includes('clip') && (pCatSlug.includes('clip') || pSubSlug.includes('clip') || p.slug === 'polymer-clips' || p.slug === 'titanium-clips')) ||
+          (catName.includes('hemostat') && (pCatSlug.includes('hemostat') || pSubSlug.includes('hemostat') || p.slug === 'hemostax' || p.slug === 'bone-wax'))
+        );
       });
     }
 

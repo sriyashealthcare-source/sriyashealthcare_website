@@ -401,23 +401,29 @@ const updateCategory = async (req, res, next) => {
         )
       : (category.hasSubcategories || false);
 
+    const updateFields = {
+      name,
+      brand: brandId,
+      parentCategory: parentCategoryId,
+      hasSubcategories,
+      logoUrl,
+      logoImage,
+      heroTitle,
+      description,
+      heroGradient,
+      heroImage,
+      displayOrder,
+      isActive
+    };
+
+    if (req.body.slug) {
+      updateFields.slug = makeSlug(req.body.slug);
+    }
+
     const updated = await Category.findByIdAndUpdate(
       req.params.id,
       {
-        $set: {
-          name,
-          brand: brandId,
-          parentCategory: parentCategoryId,
-          hasSubcategories,
-          logoUrl,
-          logoImage,
-          heroTitle,
-          description,
-          heroGradient,
-          heroImage,
-          displayOrder,
-          isActive
-        }
+        $set: updateFields
       },
       { new: true }
     )

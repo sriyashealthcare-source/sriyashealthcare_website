@@ -27,12 +27,15 @@ export default function PartnerCategoryOrProductDispatcher() {
         const isCat = categories.some(
           c => {
             const s = String(c.slug || '').toLowerCase();
+            const n = String(c.name || '').toLowerCase();
             return (
               s === target ||
               String(c._id) === categoryOrProductSlug ||
-              (target === 'dolphin-mesh' && (s === 'futura-medtech-dolphin-mesh' || c.name === 'Dolphin Mesh')) ||
-              (target === 'dolphin-sutures' && (s === 'futura-medtech-dolphin-sutures' || c.name === 'Dolphin Sutures')) ||
-              (target === 'skin-staplers-tackers' && (s === 'futura-medtech-skin-staplers-tackers' || c.name === 'Skin Staplers & Tackers'))
+              (target === 'dolphin-mesh' && (s === 'futura-medtech-dolphin-mesh' || n.includes('dolphin mesh'))) ||
+              (target === 'dolphin-sutures' && (s === 'futura-medtech-dolphin-sutures' || n.includes('dolphin sutures'))) ||
+              (target === 'skin-staplers-tackers' && (s === 'futura-medtech-skin-staplers-tackers' || n.includes('staplers') || s.includes('skin-staplers-tackers'))) ||
+              ((target === 'dolphin-clips' || target === 'clips-appliers') && (s === 'dolphin-clips' || s === 'dolphin-sutures-clips-appliers' || s === 'clips-appliers' || n.includes('clip'))) ||
+              ((target === 'dolphin-hemostats' || target === 'hemostats') && (s === 'dolphin-hemostats' || s === 'dolphin-sutures-hemostats' || s === 'hemostats' || n.includes('hemostat')))
             );
           }
         );
