@@ -48,6 +48,7 @@ export default function ImageCropModal({
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState('');
   const [naturalSize, setNaturalSize] = useState({ width: 0, height: 0 });
+  const [resolvedSrc, setResolvedSrc] = useState('');
 
   // Framing & transform state
   const defaultPresetId = getDefaultAspectForContext(targetContext);
@@ -68,27 +69,92 @@ export default function ImageCropModal({
   // Calculate current numerical aspect ratio
   const currentAspect = ASPECT_PRESETS.find((p) => p.id === aspectPreset)?.value ?? null;
 
-  // Reset transforms whenever a new image opens
+  // Reset transforms and resolve image source cleanly whenever a new image opens
   useEffect(() => {
-    if (isOpen && imageSrc) {
+    if (!isOpen || !imageSrc) {
+      setResolvedSrc('');
       setImageLoaded(false);
       setImageError('');
-      setScale(1);
-      setRotation(0);
-      setOffset({ x: 0, y: 0 });
-      setAspectPreset(getDefaultAspectForContext(targetContext));
+      return;
+    }
+
+    setImageLoaded(false);
+    setImageError('');
+    setScale(1);
+    setRotation(0);
+    setOffset({ x: 0, y: 0 });
+    setAspectPreset(getDefaultAspectForContext(targetContext));
+
+    let isSubscribed = true;
+
+    // 1. If imageSrc is a local File or Blob, read via FileReader as Data URL (Data URLs never taint the canvas)
+    if (imageSrc instanceof Blob || imageSrc instanceof File) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (!isSubscribed) return;
+        const dataUrl = e.target?.result;
+        if (!dataUrl) {
+          setImageError('Failed to read image file data.');
+          return;
+        }
+        setResolvedSrc(dataUrl);
+
+        const img = new Image();
+        img.onload = () => {
+          if (!isSubscribed) return;
+          setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
+          setImageLoaded(true);
+        };
+        img.onerror = (err) => {
+          if (!isSubscribed) return;
+          console.error('Image element error loading data URL:', err);
+          setImageError('Unable to decode image file for cropping. You may upload directly without cropping.');
+        };
+        img.src = dataUrl;
+      };
+      reader.onerror = (err) => {
+        if (!isSubscribed) return;
+        console.error('FileReader error reading image file:', err);
+        setImageError('Unable to read selected image file.');
+      };
+      reader.readAsDataURL(imageSrc);
+    } else if (typeof imageSrc === 'string') {
+      // 2. If imageSrc is a string URL (e.g. existing image for re-cropping)
+      let finalUrl = imageSrc;
+      // Append cache-busting query parameter for http/https and local /images/... URLs to ensure browser requests fresh CORS response
+      if (
+        !finalUrl.startsWith('data:') &&
+        !finalUrl.startsWith('blob:') &&
+        !finalUrl.includes('?t=') &&
+        !finalUrl.includes('&t=')
+      ) {
+        const separator = finalUrl.includes('?') ? '&' : '?';
+        finalUrl = `${finalUrl}${separator}t=${Date.now()}`;
+      }
+
+      setResolvedSrc(finalUrl);
 
       const img = new Image();
+      // Set crossOrigin BEFORE src so the request includes CORS headers
       img.crossOrigin = 'anonymous';
       img.onload = () => {
+        if (!isSubscribed) return;
         setNaturalSize({ width: img.naturalWidth, height: img.naturalHeight });
         setImageLoaded(true);
       };
-      img.onerror = () => {
+      img.onerror = (err) => {
+        if (!isSubscribed) return;
+        console.error('Failed to load image from URL for cropping:', finalUrl, err);
         setImageError('Unable to load image for cropping. You may upload directly without cropping.');
       };
-      img.src = typeof imageSrc === 'string' ? imageSrc : URL.createObjectURL(imageSrc);
+      img.src = finalUrl;
+    } else {
+      setImageError('Unsupported image source type.');
     }
+
+    return () => {
+      isSubscribed = false;
+    };
   }, [isOpen, imageSrc, targetContext]);
 
   // Handle Drag to Pan (Mouse & Touch)
@@ -176,18 +242,19 @@ export default function ImageCropModal({
     const img = imageRef.current;
     const cropBox = cropBoxRef.current;
     if (!canvas || !img || !cropBox || !imageLoaded) return;
+    if (!img.complete || !img.naturalWidth || img.naturalWidth <= 0 || img.naturalHeight <= 0) return;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     // Use cropBox client dimensions
     const boxRect = cropBox.getBoundingClientRect();
-    const boxW = boxRect.width;
-    const boxH = boxRect.height;
+    const boxW = Math.max(1, Math.round(boxRect.width));
+    const boxH = Math.max(1, Math.round(boxRect.height));
 
     // Set preview canvas resolution matching aspect ratio
     canvas.width = 400;
-    canvas.height = Math.round(400 * (boxH / boxW));
+    canvas.height = Math.max(1, Math.round(400 * (boxH / boxW)));
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -199,12 +266,18 @@ export default function ImageCropModal({
 
     // Compute relative scaling between workspace cropBox and preview canvas
     const previewScaleFactor = canvas.width / boxW;
-    const drawW = img.offsetWidth * scale * previewScaleFactor;
-    const drawH = img.offsetHeight * scale * previewScaleFactor;
+    const baseW = img.offsetWidth || img.naturalWidth;
+    const baseH = img.offsetHeight || img.naturalHeight;
+    const drawW = Math.max(1, baseW * scale * previewScaleFactor);
+    const drawH = Math.max(1, baseH * scale * previewScaleFactor);
     const drawX = (offset.x * previewScaleFactor) - (drawW / 2);
     const drawY = (offset.y * previewScaleFactor) - (drawH / 2);
 
-    ctx.drawImage(img, drawX, drawY, drawW, drawH);
+    try {
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+    } catch (e) {
+      console.warn('Canvas preview draw warning:', e);
+    }
     ctx.restore();
   }, [imageLoaded, offset, scale, rotation, currentAspect]);
 
@@ -221,55 +294,109 @@ export default function ImageCropModal({
       return;
     }
 
+    // Verify image has loaded with valid natural dimensions
+    if (!img.complete || !img.naturalWidth || img.naturalWidth <= 0 || img.naturalHeight <= 0) {
+      console.error("Crop export error: Image is not complete or has zero natural dimensions.", {
+        complete: img.complete,
+        naturalWidth: img.naturalWidth,
+        naturalHeight: img.naturalHeight
+      });
+      setImageError("Image is still loading. Please wait a moment and click Apply again.");
+      return;
+    }
+
     setIsProcessing(true);
+    setImageError('');
+
     try {
       const boxRect = cropBox.getBoundingClientRect();
-      const imgRect = img.getBoundingClientRect();
+      const boxW = Math.max(1, Math.round(boxRect.width));
+      const boxH = Math.max(1, Math.round(boxRect.height));
 
-      // Output resolution target: crisp high-definition
-      const targetWidth = Math.min(2048, Math.max(800, Math.round(boxRect.width * 2.5)));
-      const targetHeight = Math.round(targetWidth * (boxRect.height / boxRect.width));
+      // Output resolution target: crisp high-definition capped at 1920px max dimension
+      const maxDimension = 1920;
+      let targetWidth = Math.max(400, Math.round(boxW * 2));
+      let targetHeight = Math.max(1, Math.round(targetWidth * (boxH / boxW)));
+
+      if (targetWidth > maxDimension || targetHeight > maxDimension) {
+        if (targetWidth >= targetHeight) {
+          targetHeight = Math.max(1, Math.round((targetHeight / targetWidth) * maxDimension));
+          targetWidth = maxDimension;
+        } else {
+          targetWidth = Math.max(1, Math.round((targetWidth / targetHeight) * maxDimension));
+          targetHeight = maxDimension;
+        }
+      }
 
       const outCanvas = document.createElement('canvas');
       outCanvas.width = targetWidth;
       outCanvas.height = targetHeight;
       const ctx = outCanvas.getContext('2d');
 
-      if (!ctx) throw new Error('Could not get canvas context.');
+      if (!ctx) throw new Error('Could not get 2D canvas context.');
 
       // Crisp rendering
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
+
+      // Determine output format (PNG for logos to preserve transparency, else JPEG at 0.90 quality)
+      const isPng = (
+        targetContext.includes('logo') ||
+        mimeType === 'image/png' ||
+        (typeof fileName === 'string' && fileName.toLowerCase().endsWith('.png')) ||
+        (typeof fileName === 'string' && fileName.toLowerCase().endsWith('.svg'))
+      );
+
+      // If exporting to JPEG, prefill white background to prevent black alpha matte
+      if (!isPng) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, targetWidth, targetHeight);
+      }
 
       // Transform origin to canvas center
       ctx.translate(outCanvas.width / 2, outCanvas.height / 2);
       ctx.rotate((rotation * Math.PI) / 180);
 
       // Scale factor from screen cropBox to high-res canvas
-      const scaleToCanvas = targetWidth / boxRect.width;
-      const drawWidth = img.offsetWidth * scale * scaleToCanvas;
-      const drawHeight = img.offsetHeight * scale * scaleToCanvas;
+      const scaleToCanvas = targetWidth / boxW;
+      const baseW = img.offsetWidth || img.naturalWidth;
+      const baseH = img.offsetHeight || img.naturalHeight;
+      const drawWidth = Math.max(1, baseW * scale * scaleToCanvas);
+      const drawHeight = Math.max(1, baseH * scale * scaleToCanvas);
       const drawX = (offset.x * scaleToCanvas) - (drawWidth / 2);
       const drawY = (offset.y * scaleToCanvas) - (drawHeight / 2);
 
       ctx.drawImage(img, drawX, drawY, drawWidth, drawHeight);
 
-      // Determine output format (PNG for logos to preserve transparency, else JPEG/WEBP)
-      const isLogo = targetContext.includes('logo') || mimeType === 'image/png' || fileName.toLowerCase().endsWith('.png') || fileName.toLowerCase().endsWith('.svg');
-      const outMime = isLogo ? 'image/png' : 'image/jpeg';
-      const outQuality = isLogo ? undefined : 0.92;
+      const outMime = isPng ? 'image/png' : 'image/jpeg';
+      const outQuality = isPng ? undefined : 0.9;
 
       outCanvas.toBlob(
         (blob) => {
           if (!blob) {
             setIsProcessing(false);
-            setImageError('Failed to generate cropped image blob.');
+            console.error("Crop export error: Canvas toBlob returned null or empty blob.");
+            setImageError('Failed to generate cropped image data. Canvas export returned empty.');
             return;
           }
-          const safeName = fileName.replace(/\.[^.]+$/, '') + (isLogo ? '.png' : '.jpg');
-          const croppedFile = new File([blob], safeName, { type: outMime });
-          const previewUrl = URL.createObjectURL(blob);
 
+          const baseName = (fileName || 'photo').replace(/\.[^.]+$/, '');
+          const extension = isPng ? '.png' : '.jpg';
+          const originalFileName = `${baseName}${extension}`;
+
+          let croppedFile;
+          try {
+            croppedFile = new File([blob], originalFileName, {
+              type: outMime,
+              lastModified: Date.now()
+            });
+          } catch (fileErr) {
+            blob.name = originalFileName;
+            blob.lastModifiedDate = new Date();
+            croppedFile = blob;
+          }
+
+          const previewUrl = URL.createObjectURL(blob);
           setIsProcessing(false);
           onApply(croppedFile, previewUrl);
         },
@@ -277,9 +404,10 @@ export default function ImageCropModal({
         outQuality
       );
     } catch (err) {
-      console.error('Error generating cropped image:', err);
+      console.error("Crop export error:", err);
       setIsProcessing(false);
-      setImageError('Crop processing failed. Please try again.');
+      const reason = err?.message || 'Canvas export error';
+      setImageError(`Crop processing failed: ${reason}. Please try again.`);
     }
   };
 
@@ -368,12 +496,24 @@ export default function ImageCropModal({
               </div>
 
               {/* The underlying draggable & zoomable image */}
-              {imageSrc && (
+              {resolvedSrc && (
                 <img
                   ref={imageRef}
-                  src={typeof imageSrc === 'string' ? imageSrc : URL.createObjectURL(imageSrc)}
+                  crossOrigin="anonymous"
+                  src={resolvedSrc}
                   alt="Crop preview target"
                   className="image-crop-target-img"
+                  onLoad={(e) => {
+                    const el = e.currentTarget;
+                    if (el && el.naturalWidth > 0) {
+                      setNaturalSize({ width: el.naturalWidth, height: el.naturalHeight });
+                      setImageLoaded(true);
+                    }
+                  }}
+                  onError={(e) => {
+                    console.error('Image load error in workspace:', e);
+                    setImageError('Unable to display image in workspace. You may upload directly.');
+                  }}
                   style={{
                     transform: `translate(${offset.x}px, ${offset.y}px) rotate(${rotation}deg) scale(${scale})`,
                     cursor: isDragging ? 'grabbing' : 'grab'
