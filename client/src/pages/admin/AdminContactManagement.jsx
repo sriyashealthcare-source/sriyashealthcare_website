@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { contactService } from '../../services/contactService';
 import { useContactInfo } from '../../context/ContactContext';
 import { GOOGLE_MAPS_SEARCH_URL } from '../../constants/contact';
+import ImageCropModal from '../../components/admin/ImageCropModal';
 
 function generateLocalId(prefix) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -53,6 +54,10 @@ export default function AdminContactManagement() {
   // Upload Photo State
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadError, setUploadError] = useState('');
+
+  // Interactive Image Crop Modal State
+  const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [cropTarget, setCropTarget] = useState(null);
 
   useEffect(() => {
     document.title = 'Contact Information Management | Sriyas Healthcare Admin';
@@ -746,28 +751,34 @@ export default function AdminContactManagement() {
   };
 
   // ═══════════════════════════════════════════════════════════
-  // PHOTO CLOUDINARY UPLOAD
+  // PHOTO CLOUDINARY UPLOAD & CROPPING
   // ═══════════════════════════════════════════════════════════
-  const handlePhotoFileUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const executeOfficePhotoUpload = async (file, replaceImgId = null) => {
     try {
       setUploadingImage(true);
       setUploadError('');
       const res = await contactService.uploadContactImage(file, file.name);
       if (res && res.success && res.image) {
         markChanged();
-        const newImg = {
-          id: generateLocalId('img'),
-          url: res.image.url,
-          publicId: res.image.publicId || '',
-          alt: res.image.alt || 'Sriyas Healthcare Corporate Office',
-          caption: 'Corporate Office, Chennai',
-          isPrimary: officeImages.length === 0,
-          displayOrder: officeImages.length + 1
-        };
-        setOfficeImages(prev => [...prev, newImg]);
+        if (replaceImgId) {
+          setOfficeImages(prev => prev.map(img => img.id === replaceImgId ? {
+            ...img,
+            url: res.image.url,
+            publicId: res.image.publicId || '',
+            alt: res.image.alt || img.alt
+          } : img));
+        } else {
+          const newImg = {
+            id: generateLocalId('img'),
+            url: res.image.url,
+            publicId: res.image.publicId || '',
+            alt: res.image.alt || 'Sriyas Healthcare Corporate Office',
+            caption: 'Corporate Office, Chennai',
+            isPrimary: officeImages.length === 0,
+            displayOrder: officeImages.length + 1
+          };
+          setOfficeImages(prev => [...prev, newImg]);
+        }
       } else {
         setUploadError(res?.message || 'Failed to upload photo.');
       }
@@ -775,8 +786,45 @@ export default function AdminContactManagement() {
       setUploadError(err.response?.data?.message || err.message || 'Error uploading file.');
     } finally {
       setUploadingImage(false);
-      e.target.value = '';
     }
+  };
+
+  const handlePhotoFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+
+    setCropTarget({
+      src: file,
+      name: file.name,
+      mimeType: file.type,
+      mode: 'new'
+    });
+    setCropModalOpen(true);
+  };
+
+  const handleCropApply = async (croppedFile) => {
+    const target = cropTarget;
+    setCropModalOpen(false);
+    setCropTarget(null);
+    if (!target) return;
+    await executeOfficePhotoUpload(croppedFile, target.mode === 'recrop' ? target.imgId : null);
+  };
+
+  const handleCropCancel = () => {
+    setCropModalOpen(false);
+    setCropTarget(null);
+  };
+
+  const handleRecropOfficeImage = (img) => {
+    setCropTarget({
+      src: img.url,
+      name: img.url.split('/').pop() || 'office-photo.jpg',
+      mimeType: 'image/jpeg',
+      mode: 'recrop',
+      imgId: img.id
+    });
+    setCropModalOpen(true);
   };
 
   if (loading) {
@@ -2164,20 +2212,31 @@ export default function AdminContactManagement() {
                       </p>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px', paddingTop: '8px', borderTop: '1px solid #eee' }}>
-                      {!img.isPrimary ? (
+                      <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                        {!img.isPrimary ? (
+                          <button
+                            type="button"
+                            className="adm-btn adm-btn-secondary adm-btn-sm"
+                            style={{ padding: '2px 8px', fontSize: '0.72rem' }}
+                            onClick={() => setPrimaryItem('image', img.id)}
+                          >
+                            Make Main
+                          </button>
+                        ) : (
+                          <span style={{ fontSize: '0.72rem', color: 'var(--gold-dark)', fontWeight: 700 }}>
+                            Active Main
+                          </span>
+                        )}
                         <button
                           type="button"
                           className="adm-btn adm-btn-secondary adm-btn-sm"
                           style={{ padding: '2px 8px', fontSize: '0.72rem' }}
-                          onClick={() => setPrimaryItem('image', img.id)}
+                          onClick={() => handleRecropOfficeImage(img)}
+                          title="Re-crop and adjust framing"
                         >
-                          Make Main
+                          ✂️ Re-crop
                         </button>
-                      ) : (
-                        <span style={{ fontSize: '0.72rem', color: 'var(--gold-dark)', fontWeight: 700 }}>
-                          Active Main
-                        </span>
-                      )}
+                      </div>
                       <button
                         type="button"
                         className="adm-btn adm-btn-danger adm-btn-sm"
@@ -2776,6 +2835,17 @@ export default function AdminContactManagement() {
           </div>
         </div>
       )}
+
+      <ImageCropModal
+        isOpen={cropModalOpen}
+        imageSrc={cropTarget?.src}
+        fileName={cropTarget?.name || 'office-photo.jpg'}
+        mimeType={cropTarget?.mimeType || 'image/jpeg'}
+        targetContext="office"
+        title={cropTarget?.mode === 'recrop' ? 'Re-crop Corporate Office Photo' : 'Crop & Frame Corporate Office Photo'}
+        onApply={handleCropApply}
+        onCancel={handleCropCancel}
+      />
     </div>
   );
 }

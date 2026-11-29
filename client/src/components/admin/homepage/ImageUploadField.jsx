@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { resolveAssetUrl } from '../../../utils/session';
 import { homepageService } from '../../../services/homepageService';
 import MediaLibraryModal from './MediaLibraryModal';
+import ImageCropModal from '../ImageCropModal';
 
 const FOCAL_POINT_OPTIONS = [
   { value: 'center center', label: 'Center (Balanced)' },
@@ -49,6 +50,11 @@ export default function ImageUploadField({
   const [uploadError, setUploadError] = useState('');
   const [libraryOpen, setLibraryOpen] = useState(false);
 
+  // Crop modal state
+  const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [cropTargetFile, setCropTargetFile] = useState(null);
+  const [cropTargetSrc, setCropTargetSrc] = useState(null);
+
   const media = normalizeMedia(value, defaultAspectRatio);
   const activeIsMobile = allowMobileVariant && variant === 'mobile';
   const activeUrl = activeIsMobile ? media.mobileUrl : media.url;
@@ -57,14 +63,11 @@ export default function ImageUploadField({
     onChange({ ...media, ...patch });
   };
 
-  const handleFileChange = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const executeUpload = async (fileToUpload) => {
     setUploadError('');
     setUploading(true);
     try {
-      const res = await homepageService.uploadImage(file);
+      const res = await homepageService.uploadImage(fileToUpload);
       if (res?.image?.url) {
         if (activeIsMobile) {
           commit({
@@ -75,7 +78,7 @@ export default function ImageUploadField({
           commit({
             url: res.image.url,
             publicId: res.image.publicId || '',
-            alt: media.alt || file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ')
+            alt: media.alt || fileToUpload.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ')
           });
         }
       }
@@ -89,6 +92,44 @@ export default function ImageUploadField({
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
+    }
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Direct upload for SVG vectors; open interactive crop modal for raster photos & graphics
+    if (file.type === 'image/svg+xml') {
+      executeUpload(file);
+      return;
+    }
+
+    setCropTargetFile(file);
+    setCropTargetSrc(null);
+    setCropModalOpen(true);
+  };
+
+  const handleOpenRecrop = () => {
+    if (!activeUrl) return;
+    setCropTargetFile(null);
+    setCropTargetSrc(resolveAssetUrl(activeUrl));
+    setCropModalOpen(true);
+  };
+
+  const handleCropApply = async (croppedFile) => {
+    setCropModalOpen(false);
+    setCropTargetFile(null);
+    setCropTargetSrc(null);
+    await executeUpload(croppedFile);
+  };
+
+  const handleCropCancel = () => {
+    setCropModalOpen(false);
+    setCropTargetFile(null);
+    setCropTargetSrc(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
   };
 
@@ -187,6 +228,18 @@ export default function ImageUploadField({
                   : `Upload ${activeIsMobile ? 'Mobile' : 'Image'}`}
             </button>
 
+            {activeUrl && (
+              <button
+                type="button"
+                className="adm-btn adm-btn-secondary adm-btn-sm"
+                onClick={handleOpenRecrop}
+                disabled={uploading}
+                title="Re-crop and adjust framing"
+              >
+                ✂️ Re-crop
+              </button>
+            )}
+
             <button
               type="button"
               className="adm-btn adm-btn-secondary adm-btn-sm"
@@ -279,6 +332,29 @@ export default function ImageUploadField({
               ? 'Mobile Crop'
               : 'Desktop Image'
         }
+      />
+
+      <ImageCropModal
+        isOpen={cropModalOpen}
+        imageSrc={cropTargetFile || cropTargetSrc}
+        fileName={
+          cropTargetFile
+            ? cropTargetFile.name
+            : activeUrl
+              ? activeUrl.split('/').pop()
+              : 'image.jpg'
+        }
+        mimeType={cropTargetFile ? cropTargetFile.type : 'image/jpeg'}
+        targetContext={
+          roundPreview || defaultAspectRatio === '3/4'
+            ? 'team'
+            : defaultAspectRatio === '16/9'
+              ? 'hero'
+              : 'about'
+        }
+        title={`Crop & Frame ${label || (activeIsMobile ? 'Mobile Image' : 'Image')}`}
+        onApply={handleCropApply}
+        onCancel={handleCropCancel}
       />
     </div>
   );

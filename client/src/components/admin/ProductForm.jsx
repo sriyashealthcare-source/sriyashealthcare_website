@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { productService } from '../../services/productService';
 import { resolveAssetUrl } from '../../utils/session';
+import ImageCropModal from './ImageCropModal';
 
 function formatSpecsToLines(specs = []) {
   if (!Array.isArray(specs)) return '';
@@ -48,6 +49,10 @@ export default function ProductForm({ initialData = null, onSubmit, submitting =
   const [newImageFiles, setNewImageFiles] = useState([]);
   const [newImagePreviews, setNewImagePreviews] = useState([]);
   const [replaceAllImages, setReplaceAllImages] = useState(false);
+
+  // Crop modal state for product images
+  const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [cropTarget, setCropTarget] = useState(null);
 
   // Brochure PDF state
   const [existingBrochure, setExistingBrochure] = useState(null);
@@ -152,10 +157,9 @@ export default function ProductForm({ initialData = null, onSubmit, submitting =
   const handleNewImagesSelect = (e) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
+    if (imageInputRef.current) imageInputRef.current.value = '';
 
     const validFiles = [];
-    const previews = [];
-
     for (const file of files) {
       if (!['image/png', 'image/jpeg', 'image/jpg', 'image/webp'].includes(file.type)) {
         setFormError('Only PNG, JPG, JPEG, and WEBP images are supported.');
@@ -166,15 +170,103 @@ export default function ProductForm({ initialData = null, onSubmit, submitting =
         continue;
       }
       validFiles.push(file);
-      previews.push({
-        name: file.name,
-        url: URL.createObjectURL(file)
-      });
     }
 
-    setNewImageFiles(prev => [...prev, ...validFiles]);
-    setNewImagePreviews(prev => [...prev, ...previews]);
+    if (validFiles.length === 0) return;
+
+    // Immediately open ImageCropModal for the first image in the selection batch
+    const [first, ...rest] = validFiles;
+    setCropTarget({
+      src: first,
+      name: first.name,
+      mimeType: first.type,
+      mode: 'new',
+      queue: rest
+    });
+    setCropModalOpen(true);
     setFormError('');
+  };
+
+  const handleCropApply = (croppedFile, previewUrl) => {
+    if (!cropTarget) {
+      setCropModalOpen(false);
+      return;
+    }
+
+    if (cropTarget.mode === 'new') {
+      setNewImageFiles(prev => [...prev, croppedFile]);
+      setNewImagePreviews(prev => [...prev, { name: croppedFile.name, url: previewUrl }]);
+
+      // Check if there are further queued images in the multi-select batch
+      if (cropTarget.queue && cropTarget.queue.length > 0) {
+        const [next, ...rest] = cropTarget.queue;
+        setCropTarget({
+          src: next,
+          name: next.name,
+          mimeType: next.type,
+          mode: 'new',
+          queue: rest
+        });
+        return; // keeps modal open for the next file
+      }
+    } else if (cropTarget.mode === 'recrop-new') {
+      const idx = cropTarget.index;
+      setNewImageFiles(prev => prev.map((f, i) => i === idx ? croppedFile : f));
+      setNewImagePreviews(prev => prev.map((p, i) => i === idx ? { name: croppedFile.name, url: previewUrl } : p));
+    } else if (cropTarget.mode === 'recrop-existing') {
+      const idx = cropTarget.index;
+      const oldImg = existingImages[idx];
+      const isPrimary = oldImg?.isPrimary;
+      setExistingImages(prev => prev.filter((_, i) => i !== idx));
+      setNewImageFiles(prev => [...prev, croppedFile]);
+      setNewImagePreviews(prev => [...prev, { name: croppedFile.name, url: previewUrl, isPrimary }]);
+    }
+
+    setCropModalOpen(false);
+    setCropTarget(null);
+  };
+
+  const handleCropCancel = () => {
+    if (cropTarget && cropTarget.mode === 'new' && cropTarget.queue && cropTarget.queue.length > 0) {
+      const [next, ...rest] = cropTarget.queue;
+      setCropTarget({
+        src: next,
+        name: next.name,
+        mimeType: next.type,
+        mode: 'new',
+        queue: rest
+      });
+      return;
+    }
+    setCropModalOpen(false);
+    setCropTarget(null);
+  };
+
+  const handleRecropExisting = (idx) => {
+    const img = existingImages[idx];
+    if (!img) return;
+    setCropTarget({
+      src: resolveAssetUrl(img.url),
+      name: img.url.split('/').pop() || 'product.jpg',
+      mimeType: 'image/jpeg',
+      mode: 'recrop-existing',
+      index: idx
+    });
+    setCropModalOpen(true);
+  };
+
+  const handleRecropNew = (idx) => {
+    const item = newImagePreviews[idx];
+    const file = newImageFiles[idx];
+    if (!item) return;
+    setCropTarget({
+      src: item.url,
+      name: item.name,
+      mimeType: file?.type || 'image/jpeg',
+      mode: 'recrop-new',
+      index: idx
+    });
+    setCropModalOpen(true);
   };
 
   const removeNewImageAt = (index) => {
@@ -510,6 +602,15 @@ export default function ProductForm({ initialData = null, onSubmit, submitting =
                 >
                   <img src={resolveAssetUrl(img.url)} alt={`Existing ${idx + 1}`} />
                   <div className="admin-image-actions">
+                    <button
+                      type="button"
+                      className="adm-btn adm-btn-secondary adm-btn-sm"
+                      style={{ padding: '2px 6px', fontSize: '0.65rem' }}
+                      onClick={() => handleRecropExisting(idx)}
+                      title="Re-crop and adjust framing"
+                    >
+                      ✂️ Re-crop
+                    </button>
                     {img.isPrimary ? (
                       <span className="admin-image-badge">Primary</span>
                     ) : (
@@ -549,6 +650,15 @@ export default function ProductForm({ initialData = null, onSubmit, submitting =
                 <div key={`${item.name}-${idx}`} className="admin-image-preview-item">
                   <img src={item.url} alt={item.name} />
                   <div className="admin-image-actions">
+                    <button
+                      type="button"
+                      className="adm-btn adm-btn-secondary adm-btn-sm"
+                      style={{ padding: '2px 6px', fontSize: '0.65rem' }}
+                      onClick={() => handleRecropNew(idx)}
+                      title="Re-crop and adjust framing"
+                    >
+                      ✂️ Re-crop
+                    </button>
                     <span
                       style={{
                         fontSize: '0.68rem',
@@ -859,6 +969,21 @@ export default function ProductForm({ initialData = null, onSubmit, submitting =
             : 'Publish Product'}
         </button>
       </div>
+
+      <ImageCropModal
+        isOpen={cropModalOpen}
+        imageSrc={cropTarget?.src}
+        fileName={cropTarget?.name || 'product.jpg'}
+        mimeType={cropTarget?.mimeType || 'image/jpeg'}
+        targetContext="product"
+        title={
+          cropTarget?.mode === 'new' && cropTarget?.queue?.length > 0
+            ? `Crop Product Image (${cropTarget.name}) [${cropTarget.queue.length} more in queue]`
+            : `Crop & Frame Product Image (${cropTarget?.name || 'Image'})`
+        }
+        onApply={handleCropApply}
+        onCancel={handleCropCancel}
+      />
     </form>
   );
 }

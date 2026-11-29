@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { productService } from '../../services/productService';
 import { resolveAssetUrl } from '../../utils/session';
+import ImageCropModal from '../../components/admin/ImageCropModal';
 
 export default function BrandCategoryManagement() {
   const [brands, setBrands] = useState([]);
@@ -27,6 +28,13 @@ export default function BrandCategoryManagement() {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [logoFeedback, setLogoFeedback] = useState(null);
   const logoFileInputRef = useRef(null);
+
+  // Category Banner preview state
+  const [catHeroPreview, setCatHeroPreview] = useState('');
+
+  // Interactive Image Crop Modal state
+  const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [cropConfig, setCropConfig] = useState(null);
 
   // Brand SEO Fields
   const [brandSeoTitle, setBrandSeoTitle] = useState('');
@@ -126,30 +134,7 @@ export default function BrandCategoryManagement() {
     setBrandModalOpen(true);
   };
 
-  const handleLogoFileSelect = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    e.target.value = '';
-
-    const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/svg+xml'];
-    const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg');
-
-    if (!validTypes.includes(file.type) && !isSvg) {
-      setLogoFeedback({
-        type: 'error',
-        text: 'Unsupported file type. Please upload a PNG, JPG, JPEG, WEBP, or SVG image.'
-      });
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setLogoFeedback({
-        type: 'error',
-        text: `File is too large (${(file.size / (1024 * 1024)).toFixed(1)} MB). Maximum allowed size is 5 MB.`
-      });
-      return;
-    }
-
+  const executeBrandLogoUpload = async (file) => {
     const localUrl = URL.createObjectURL(file);
     setBrandLogoPreview(localUrl);
     setBrandLogoFile(file);
@@ -181,6 +166,46 @@ export default function BrandCategoryManagement() {
     } finally {
       setUploadingLogo(false);
     }
+  };
+
+  const handleLogoFileSelect = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+
+    const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/svg+xml'];
+    const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg');
+
+    if (!validTypes.includes(file.type) && !isSvg) {
+      setLogoFeedback({
+        type: 'error',
+        text: 'Unsupported file type. Please upload a PNG, JPG, JPEG, WEBP, or SVG image.'
+      });
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setLogoFeedback({
+        type: 'error',
+        text: `File is too large (${(file.size / (1024 * 1024)).toFixed(1)} MB). Maximum allowed size is 5 MB.`
+      });
+      return;
+    }
+
+    if (isSvg) {
+      executeBrandLogoUpload(file);
+      return;
+    }
+
+    setCropConfig({
+      src: file,
+      name: file.name,
+      mimeType: file.type,
+      targetContext: 'brand-logo',
+      title: `Crop Brand Logo (${brandName || 'Partner Brand'})`,
+      onApply: (croppedFile) => executeBrandLogoUpload(croppedFile)
+    });
+    setCropModalOpen(true);
   };
 
   const handleRemoveLogo = () => {
@@ -257,6 +282,7 @@ export default function BrandCategoryManagement() {
     setCatDescription('');
     setCatGradient('linear-gradient(135deg,#1a3a5c,#2d6b9e)');
     setCatHeroFile(null);
+    setCatHeroPreview('');
     setCatLogoFile(null);
     setCatLogoUrl('');
     setCatOrder(String(categories.length + 1));
@@ -272,6 +298,7 @@ export default function BrandCategoryManagement() {
     setCatDescription(c.description || '');
     setCatGradient(c.heroGradient || 'linear-gradient(135deg,#1a3a5c,#2d6b9e)');
     setCatHeroFile(null);
+    setCatHeroPreview(c.heroImage?.url || (typeof c.heroImage === 'string' ? c.heroImage : ''));
     setCatLogoFile(null);
     setCatLogoUrl(c.logoUrl || c.logo_url || c.logoImage?.url || '');
     setCatOrder(c.displayOrder !== undefined ? String(c.displayOrder) : '');
@@ -839,6 +866,28 @@ export default function BrandCategoryManagement() {
                       {brandLogoPreview && !uploadingLogo && (
                         <button
                           type="button"
+                          className="adm-btn adm-btn-secondary"
+                          onClick={() => {
+                            setCropConfig({
+                              src: brandLogoPreview,
+                              name: 'brand-logo.png',
+                              mimeType: 'image/png',
+                              targetContext: 'brand-logo',
+                              title: `Re-crop Brand Logo (${brandName || 'Partner Brand'})`,
+                              onApply: (croppedFile) => executeBrandLogoUpload(croppedFile)
+                            });
+                            setCropModalOpen(true);
+                          }}
+                          id="btn-recrop-brand-logo"
+                          title="Re-crop and adjust framing"
+                        >
+                          ✂️ Re-crop
+                        </button>
+                      )}
+
+                      {brandLogoPreview && !uploadingLogo && (
+                        <button
+                          type="button"
                           className="adm-btn adm-btn-danger"
                           onClick={handleRemoveLogo}
                           id="btn-remove-brand-logo"
@@ -1105,7 +1154,29 @@ export default function BrandCategoryManagement() {
                     id="cm-logo"
                     type="file"
                     accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                    onChange={(e) => setCatLogoFile(e.target.files?.[0] || null)}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      e.target.value = '';
+                      const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg');
+                      if (isSvg) {
+                        setCatLogoFile(file);
+                        setCatLogoUrl(URL.createObjectURL(file));
+                        return;
+                      }
+                      setCropConfig({
+                        src: file,
+                        name: file.name,
+                        mimeType: file.type,
+                        targetContext: 'category-logo',
+                        title: `Crop Category Logo (${catName || 'Category'})`,
+                        onApply: (croppedFile, previewUrl) => {
+                          setCatLogoFile(croppedFile);
+                          setCatLogoUrl(previewUrl);
+                        }
+                      });
+                      setCropModalOpen(true);
+                    }}
                   />
                   <small style={{ fontSize: '0.74rem', color: 'var(--text-mute)', display: 'block', marginTop: '2px' }}>
                     Optional badge/logo for categories acting as sub-brands (e.g. Dolphin Sutures).
@@ -1123,10 +1194,32 @@ export default function BrandCategoryManagement() {
                   {catLogoUrl && (
                     <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <img
-                        src={catLogoUrl}
+                        src={resolveAssetUrl(catLogoUrl)}
                         alt="Logo preview"
                         style={{ height: '32px', maxWidth: '80px', objectFit: 'contain', border: '1px solid #ddd', padding: '2px 4px', borderRadius: '4px', background: '#fff' }}
                       />
+                      <button
+                        type="button"
+                        className="adm-btn adm-btn-secondary"
+                        style={{ fontSize: '0.72rem', padding: '2px 8px', height: 'auto', minHeight: '26px' }}
+                        onClick={() => {
+                          setCropConfig({
+                            src: resolveAssetUrl(catLogoUrl),
+                            name: 'category-logo.png',
+                            mimeType: 'image/png',
+                            targetContext: 'category-logo',
+                            title: `Re-crop Category Logo (${catName || 'Category'})`,
+                            onApply: (croppedFile, previewUrl) => {
+                              setCatLogoFile(croppedFile);
+                              setCatLogoUrl(previewUrl);
+                            }
+                          });
+                          setCropModalOpen(true);
+                        }}
+                        title="Re-crop and adjust framing"
+                      >
+                        ✂️ Re-crop
+                      </button>
                       <button
                         type="button"
                         className="adm-btn adm-btn-secondary"
@@ -1159,8 +1252,55 @@ export default function BrandCategoryManagement() {
                     id="cm-img"
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
-                    onChange={(e) => setCatHeroFile(e.target.files?.[0] || null)}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      e.target.value = '';
+                      setCropConfig({
+                        src: file,
+                        name: file.name,
+                        mimeType: file.type,
+                        targetContext: 'hero',
+                        title: `Crop Category Banner (${catName || 'Category'})`,
+                        onApply: (croppedFile, previewUrl) => {
+                          setCatHeroFile(croppedFile);
+                          setCatHeroPreview(previewUrl);
+                        }
+                      });
+                      setCropModalOpen(true);
+                    }}
                   />
+                  {catHeroPreview && (
+                    <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <img
+                        src={resolveAssetUrl(catHeroPreview)}
+                        alt="Banner preview"
+                        style={{ height: '36px', maxWidth: '90px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #ddd' }}
+                      />
+                      <button
+                        type="button"
+                        className="adm-btn adm-btn-secondary"
+                        style={{ fontSize: '0.72rem', padding: '2px 8px', height: 'auto', minHeight: '26px' }}
+                        onClick={() => {
+                          setCropConfig({
+                            src: resolveAssetUrl(catHeroPreview),
+                            name: 'category-banner.jpg',
+                            mimeType: 'image/jpeg',
+                            targetContext: 'hero',
+                            title: `Re-crop Category Banner (${catName || 'Category'})`,
+                            onApply: (croppedFile, previewUrl) => {
+                              setCatHeroFile(croppedFile);
+                              setCatHeroPreview(previewUrl);
+                            }
+                          });
+                          setCropModalOpen(true);
+                        }}
+                        title="Re-crop and adjust framing"
+                      >
+                        ✂️ Re-crop
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1218,6 +1358,25 @@ export default function BrandCategoryManagement() {
         <div className={`admin-toast ${toast.isError ? 'error' : ''}`} role="status">
           {toast.message}
         </div>
+      )}
+
+      {cropConfig && (
+        <ImageCropModal
+          isOpen={cropModalOpen}
+          imageSrc={cropConfig.src}
+          fileName={cropConfig.name}
+          mimeType={cropConfig.mimeType}
+          targetContext={cropConfig.targetContext}
+          title={cropConfig.title}
+          onApply={(croppedFile, previewUrl) => {
+            setCropModalOpen(false);
+            cropConfig.onApply(croppedFile, previewUrl);
+          }}
+          onCancel={() => {
+            setCropModalOpen(false);
+            setCropConfig(null);
+          }}
+        />
       )}
     </div>
   );
