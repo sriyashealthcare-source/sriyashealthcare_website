@@ -158,10 +158,10 @@ export default function SriyasOrbitalLogo({
 
               {/* 
                 STAGE 1: INNER RING (0% - 50% of 12s timeline)
-                - Diameter: 96px (r = 48px), centered dead-center at (237, 230) on the gold 'S' emblem
+                - Diameter: 110px (r = 55px), centered dead-center at (237, 230) on the gold 'S' emblem
                 - 1px champagne-gold border: rgba(197, 160, 89, 0.25)
                 - Luminous orbital dot (4px x 4px) revolving 360deg clockwise from 0% to 44.8%
-                - Revolved tightly and cleanly around ONLY the logo emblem without touching other things
+                - Revolved cleanly around the logo emblem without touching other things
                 - Generous clear margin above "SRIYAS HEALTHCARE" lettering
                 - Completely finished and invisible at 50%
               */}
@@ -169,17 +169,17 @@ export default function SriyasOrbitalLogo({
                 <circle
                   cx="237"
                   cy="230"
-                  r="48"
+                  r="55"
                   className="sriyas-inner-ring-circle"
                   vectorEffect="non-scaling-stroke"
                 />
                 <g className="sriyas-inner-dot-rotator">
                   {/* Subtle outer glow */}
-                  <circle cx="237" cy="182" r="5" fill="url(#sriyas-dot-glow)" />
+                  <circle cx="237" cy="175" r="5" fill="url(#sriyas-dot-glow)" />
                   {/* Crisp 4px dot */}
-                  <circle cx="237" cy="182" r="2" fill="#D4AF37" />
+                  <circle cx="237" cy="175" r="2" fill="#D4AF37" />
                   {/* Specular glint */}
-                  <circle cx="236.4" cy="181.4" r="0.6" fill="#FFFFFF" opacity="0.9" />
+                  <circle cx="236.4" cy="174.4" r="0.6" fill="#FFFFFF" opacity="0.9" />
                 </g>
               </g>
             </svg>
