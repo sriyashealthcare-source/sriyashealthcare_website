@@ -868,3 +868,38 @@
     max-height: 92vh;
   }
 }
+
+/* Mobile Portrait Compact FAB Refinement (max-width: 767px only; desktop >= 768px untouched) */
+@media (max-width: 767px) {
+  .floating-contact-actions,
+  .floating-enquiry-container {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    gap: 8px;
+  }
+
+  .floating-enquiry-pill,
+  .floating-enquiry-tooltip {
+    height: 40px;
+    padding: 0 12px 0 10px;
+    font-size: 0.74rem;
+    gap: 6px;
+    border-radius: 20px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28);
+  }
+
+  .floating-whatsapp-btn,
+  .floating-enquiry-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    box-shadow: 0 5px 16px rgba(184, 134, 11, 0.36);
+  }
+
+  .floating-whatsapp-icon,
+  .floating-enquiry-icon {
+    width: 22px;
+    height: 22px;
+  }
+}

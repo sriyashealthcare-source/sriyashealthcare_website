@@ -4608,3 +4608,576 @@
     padding-bottom: clamp(48px, 6vh, 64px) !important;
   }
 }
+
+/* ===================================================================
+   MOBILE PORTRAIT LUXURY POLISH (max-width: 767px ONLY)
+   Strictly scoped to mobile portrait; desktop (>= 768px) untouched.
+   =================================================================== */
+@media (max-width: 767px) {
+  html:has(.hp-root) {
+    scroll-padding-top: calc(68px + env(safe-area-inset-top, 0px));
+    scroll-padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .hp-root {
+    overflow-wrap: break-word;
+  }
+
+  .hp-container {
+    padding-inline: 20px;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+  }
+
+  .hp-section,
+  .home-viewport-section {
+    padding-block: 48px !important;
+  }
+
+  .hp-section-header {
+    margin-bottom: 30px;
+  }
+
+  .hp-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    margin-bottom: 10px;
+  }
+
+  .hp-heading {
+    font-size: clamp(1.55rem, 0.85rem + 3vw, 1.98rem);
+    line-height: 1.18;
+    margin-bottom: 12px;
+    text-wrap: balance;
+  }
+
+  .hp-section-subtitle {
+    font-size: 0.9rem;
+    line-height: 1.64;
+    text-wrap: pretty;
+  }
+
+  /* ── 1. HERO SECTION & CONCENTRIC ORBITS ── */
+  .home-viewport-section.hp-hero-section,
+  .hp-hero-section {
+    min-height: 100svh !important;
+    min-height: 100dvh !important;
+    padding: calc(78px + env(safe-area-inset-top, 0px)) 20px calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+  }
+
+  /* Soft readability veil on mobile so text stays crisp over hero slideshow */
+  .hp-hero-slideshow-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 88% 72% at 50% 48%,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(251, 249, 244, 0.48) 65%,
+      rgba(255, 255, 255, 0.25) 100%
+    );
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .hp-hero-inner {
+    width: 100%;
+    max-width: 100%;
+    min-inline-size: 0;
+  }
+
+  .hp-hero-brand-lockup-wrapper {
+    margin: 0 auto 14px;
+    max-width: 100%;
+  }
+
+  .hp-hero-lockup-flow {
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .hp-hero-emblem-slot {
+    height: 70px;
+    width: 63.5px;
+  }
+
+  /* Strict 1:1 inner circular orbit scaled proportionally to mobile emblem */
+  .sriyas-two-stage-orbital-wrap {
+    height: 520%;
+    width: auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+  }
+
+  /* Strict 1:1 outer circular orbit kept inside narrow phone viewport */
+  .sriyas-outer-orbital-wrap {
+    top: 50%;
+    width: min(336px, 86vw);
+    height: min(336px, 86vw);
+    max-width: 88vw;
+    max-height: 88vw;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+  }
+
+  .hp-hero-title-slot {
+    max-width: 100%;
+  }
+
+  .hp-hero-brand-name {
+    font-size: clamp(1.48rem, 0.42rem + 4.9vw, 2.02rem);
+    line-height: 1.08;
+    letter-spacing: 0.08em;
+    text-indent: 0.08em;
+    text-wrap: balance;
+  }
+
+  .hp-hero-brand-sub {
+    margin-top: 6px;
+    font-size: 0.7rem;
+    letter-spacing: 0.26em;
+    text-indent: 0.26em;
+  }
+
+  .hp-hero-tagline {
+    font-size: clamp(1.04rem, 0.52rem + 2.3vw, 1.26rem);
+    line-height: 1.38;
+    margin: 0 auto 12px;
+    max-width: 30ch;
+    padding-inline: 4px;
+    text-wrap: balance;
+  }
+
+  .hp-hero-copy {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .hp-hero-intro {
+    font-size: 0.875rem;
+    line-height: 1.64;
+    color: #3a3a3a;
+    max-width: 36ch;
+    margin: 0 auto 16px;
+    padding-inline: 4px;
+    text-wrap: pretty;
+  }
+
+  .hp-hero-values {
+    gap: 10px;
+    margin: 0 0 20px;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+  }
+
+  .hp-hero-values-rule {
+    width: 18px;
+  }
+
+  .hp-hero-actions {
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .hp-hero-actions .hp-btn-gold,
+  .hp-hero-actions .hp-btn-outline {
+    width: 100%;
+    min-block-size: 46px;
+    padding: 12px 22px;
+    font-size: 0.8rem;
+  }
+
+  /* ── 2. ABOUT SECTION ── */
+  .hp-about-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .hp-lead-paragraph {
+    font-size: 0.96rem;
+    line-height: 1.68;
+    text-wrap: pretty;
+  }
+
+  .hp-body-paragraph {
+    font-size: 0.89rem;
+    line-height: 1.66;
+    text-wrap: pretty;
+  }
+
+  .hp-purpose-cards {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  .hp-purpose-card {
+    padding: 18px 18px;
+  }
+
+  .hp-collage-ornament {
+    right: 0;
+    width: 92%;
+  }
+
+  .hp-collage-frame--primary,
+  .hp-collage-frame--secondary {
+    width: 100%;
+    align-self: stretch;
+    animation: none;
+  }
+
+  .hp-collage-caption {
+    font-size: 0.76rem;
+  }
+
+  /* ── 3. COMPANY IN ACTION CAROUSEL ── */
+  .hp-carousel-stage {
+    border-radius: 16px;
+  }
+
+  .hp-carousel-viewport {
+    min-height: 0;
+  }
+
+  .hp-carousel-tag-badge {
+    top: 12px;
+    left: 12px;
+    padding: 5px 11px;
+    font-size: 0.65rem;
+  }
+
+  .hp-carousel-content {
+    padding: 18px 18px;
+  }
+
+  .hp-carousel-title {
+    font-size: 1.24rem;
+    line-height: 1.26;
+    margin-bottom: 8px;
+    text-wrap: balance;
+  }
+
+  .hp-carousel-caption {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .hp-carousel-footer {
+    padding: 12px 16px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hp-carousel-dots {
+    gap: 6px;
+  }
+
+  .hp-carousel-dot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .hp-carousel-dot.is-active {
+    width: 22px;
+  }
+
+  .hp-carousel-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* ── 4. LEADERSHIP & CLINICAL TEAM ── */
+  .hp-leadership-container {
+    gap: 36px;
+  }
+
+  .hp-leadership-row,
+  .hp-leadership-row--reversed {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .hp-leadership-content {
+    align-items: center;
+    text-align: center;
+  }
+
+  .hp-leadership-name {
+    font-size: 1.55rem;
+    text-wrap: balance;
+  }
+
+  .hp-leadership-role {
+    font-size: 0.76rem;
+    letter-spacing: 0.12em;
+    margin-bottom: 10px;
+  }
+
+  .hp-leadership-rule {
+    margin: 0 auto 14px;
+  }
+
+  .hp-leadership-bio {
+    font-size: 0.9rem;
+    line-height: 1.64;
+    margin-bottom: 16px;
+    text-wrap: pretty;
+  }
+
+  .hp-leadership-email-btn {
+    min-block-size: 44px;
+    padding: 10px 20px;
+  }
+
+  .hp-leadership-photo-wrap {
+    max-width: 270px;
+    border-radius: 16px;
+    padding: 6px;
+  }
+
+  .hp-team-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .hp-team-card {
+    padding: 24px 20px;
+    border-radius: 16px;
+  }
+
+  .hp-team-portrait-wrap {
+    width: 100px;
+    height: 100px;
+    margin-bottom: 14px;
+  }
+
+  .hp-team-name {
+    font-size: 1.2rem;
+  }
+
+  .hp-team-role {
+    font-size: 0.74rem;
+    margin-bottom: 10px;
+  }
+
+  .hp-team-bio {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* ── 5. WHAT WE DO SHOWCASE ── */
+  .hp-wwd-showcase--asymmetric {
+    border-radius: 18px;
+  }
+
+  .hp-wwd-grid-layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 16px;
+  }
+
+  .hp-wwd-photo-badge {
+    top: 12px;
+    left: 12px;
+    padding: 5px 11px;
+    font-size: 0.65rem;
+  }
+
+  .hp-wwd-featured-body {
+    padding: 18px 2px 4px;
+  }
+
+  .hp-wwd-badge-row {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    margin-bottom: 10px;
+  }
+
+  .hp-wwd-numeral {
+    font-size: 1.8rem;
+  }
+
+  .hp-wwd-tag {
+    margin-left: 4px;
+    font-size: 0.66rem;
+    padding: 4px 10px;
+    letter-spacing: 0.12em;
+  }
+
+  .hp-wwd-active-title {
+    font-size: 1.38rem;
+    line-height: 1.25;
+    margin-bottom: 10px;
+    text-wrap: balance;
+  }
+
+  .hp-wwd-rule {
+    margin-bottom: 14px;
+  }
+
+  .hp-wwd-active-desc {
+    font-size: 0.9rem;
+    line-height: 1.62;
+    margin-bottom: 18px;
+    text-wrap: pretty;
+  }
+
+  .hp-wwd-actions {
+    gap: 12px;
+  }
+
+  .hp-wwd-cta-link {
+    min-block-size: 44px;
+    padding: 10px 18px;
+    font-size: 0.82rem;
+  }
+
+  .hp-wwd-nav-arrow {
+    width: 44px;
+    height: 44px;
+  }
+
+  .hp-wwd-stage-progress-track {
+    margin-top: 16px;
+  }
+
+  .hp-wwd-rail {
+    gap: 10px;
+  }
+
+  .hp-wwd-rail-item {
+    padding: 14px 14px;
+    gap: 12px;
+    border-radius: 14px;
+  }
+
+  .hp-wwd-rail-item:hover,
+  .hp-wwd-rail-item.is-active {
+    transform: none;
+  }
+
+  .hp-wwd-rail-title {
+    font-size: 0.94rem;
+  }
+
+  .hp-wwd-rail-desc {
+    font-size: 0.8rem;
+  }
+
+  /* ── 6. VALUES & COMMITMENT ── */
+  .hp-values-layout,
+  .hp-values-layout--with-media {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .hp-values-feature-frame {
+    margin-top: 18px;
+    border-radius: 16px;
+  }
+
+  .hp-values-feature-frame img {
+    max-height: 250px;
+    width: 100%;
+    object-fit: cover;
+  }
+
+  .hp-values-sequence {
+    gap: 12px;
+  }
+
+  .hp-value-item {
+    padding: 18px 16px;
+    gap: 14px;
+    border-radius: 14px;
+  }
+
+  .hp-value-item:hover {
+    transform: none;
+  }
+
+  .hp-value-title {
+    font-size: 1.06rem;
+    text-wrap: balance;
+  }
+
+  .hp-value-description {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* ── 7. CALL TO ACTION BANNER ── */
+  .hp-cta-card {
+    padding: 32px 20px;
+    border-radius: 20px;
+  }
+
+  .hp-cta-card .hp-eyebrow {
+    justify-content: center;
+    font-size: 0.66rem;
+    letter-spacing: 0.15em;
+  }
+
+  .hp-cta-card .hp-eyebrow::before {
+    display: none;
+  }
+
+  .hp-cta-heading {
+    font-size: clamp(1.55rem, 0.8rem + 3.2vw, 2.05rem);
+    line-height: 1.18;
+    margin-bottom: 12px;
+    text-wrap: balance;
+  }
+
+  .hp-cta-sub {
+    font-size: 0.9rem;
+    line-height: 1.62;
+    margin-bottom: 22px;
+    text-wrap: pretty;
+  }
+
+  .hp-cta-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .hp-cta-actions .hp-btn-gold,
+  .hp-cta-actions .hp-btn-outline {
+    width: 100%;
+    min-block-size: 46px;
+    padding: 12px 18px;
+    font-size: 0.78rem;
+  }
+
+  .hp-cta-contact-strip {
+    margin-top: 24px;
+    padding-top: 18px;
+    font-size: 0.82rem;
+    gap: 10px;
+  }
+
+  /* ── 8. STATISTICS CARDS ── */
+  .hp-stats-grid--4,
+  .hp-stats-grid--3,
+  .hp-stats-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .hp-stat-card {
+    padding: 20px 14px;
+    border-radius: 14px;
+  }
+}
