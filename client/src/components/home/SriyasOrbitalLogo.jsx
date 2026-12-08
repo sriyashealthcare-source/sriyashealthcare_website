@@ -169,7 +169,7 @@ export default function SriyasOrbitalLogo({
                 <circle
                   cx="237"
                   cy="230"
-                  r="55"
+                  r="57"
                   className="sriyas-inner-ring-circle"
                   vectorEffect="non-scaling-stroke"
                 />
