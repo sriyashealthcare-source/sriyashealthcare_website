@@ -465,6 +465,37 @@ async function run() {
   console.log('  ✓ Prerendered: /contact (Contact Page)');
 
   // ─────────────────────────────────────────────────────────────
+  // C2. Careers Page: /careers
+  // ─────────────────────────────────────────────────────────────
+  const careersDir = path.join(distDir, 'careers');
+  ensureDirSync(careersDir);
+
+  const careersBreadcrumbs = buildBreadcrumbSchema([
+    { name: 'Home', url: `${DOMAIN}/` },
+    { name: 'Careers', url: `${DOMAIN}/careers` }
+  ]);
+
+  const careersTitle = 'Careers at Sriyas Healthcare | Join Our Medical & Surgical Team';
+  const careersDesc =
+    'Explore career opportunities in medical device sales, clinical support, regulatory quality, and healthcare operations at Sriyas Healthcare Private Limited in India and globally.';
+
+  const careersHtml = injectMetadataIntoHtml(templateHtml, {
+    title: careersTitle,
+    description: careersDesc,
+    canonicalUrl: `${DOMAIN}/careers`,
+    ogType: 'website',
+    schemas: [careersBreadcrumbs, orgSchema],
+    initialBodyHtml: `
+      <main class="sr-only">
+        <h1>Careers at Sriyas Healthcare</h1>
+        <p>Join our healthcare, clinical support, medical device sales, and operations teams serving hospitals across India and partner networks globally.</p>
+      </main>
+    `
+  });
+  fs.writeFileSync(path.join(careersDir, 'index.html'), careersHtml, 'utf8');
+  console.log('  ✓ Prerendered: /careers (Careers Page)');
+
+  // ─────────────────────────────────────────────────────────────
   // D. About Page: /about
   // ─────────────────────────────────────────────────────────────
   const aboutDir = path.join(distDir, 'about');

@@ -67,6 +67,12 @@ async function buildSitemapXml(providedBrands = null, providedProducts = null, p
       priority: '0.9'
     },
     {
+      loc: `${DOMAIN}/careers`,
+      lastmod: formatDate(new Date()),
+      changefreq: 'weekly',
+      priority: '0.85'
+    },
+    {
       loc: `${DOMAIN}/contact`,
       lastmod: formatDate(new Date()),
       changefreq: 'monthly',

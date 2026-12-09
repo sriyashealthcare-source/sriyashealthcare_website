@@ -3,6 +3,12 @@ const multer = require('multer');
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 const ALLOWED_BRAND_LOGO_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg+xml'];
 const ALLOWED_PDF_TYPES = ['application/pdf'];
+const ALLOWED_RESUME_TYPES = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+];
+const ALLOWED_RESUME_EXTS = ['.pdf', '.doc', '.docx'];
 
 function isSafeSvg(buffer) {
   if (!buffer) return false;
@@ -99,11 +105,34 @@ const uploadCategoryHero = (req, res, next) => {
 };
 const uploadBrandLogo = brandLogoUpload.single('logo');
 
+const careerResumeFileFilter = (req, file, cb) => {
+  const lower = (file.originalname || '').toLowerCase();
+  const hasValidExt = ALLOWED_RESUME_EXTS.some((ext) => lower.endsWith(ext));
+  if (ALLOWED_RESUME_TYPES.includes(file.mimetype) || hasValidExt) {
+    return cb(null, true);
+  }
+  const err = new Error('Only PDF, DOC, and DOCX files are allowed for resumes / CVs.');
+  err.statusCode = 400;
+  return cb(err, false);
+};
+
+const careerResumeUpload = multer({
+  storage,
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10 MB max per resume
+    files: 1
+  },
+  fileFilter: careerResumeFileFilter
+});
+
+const uploadCareerResume = careerResumeUpload.single('resume');
+
 module.exports = {
   upload,
   uploadProductFiles,
   uploadCategoryHero,
   uploadBrandLogo,
+  uploadCareerResume,
   isSafeSvg
 };
 

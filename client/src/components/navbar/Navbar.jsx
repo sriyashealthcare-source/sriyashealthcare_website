@@ -165,6 +165,15 @@ export default function Navbar() {
           </li>
           <li>
             <NavLink
+              to="/careers"
+              className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+              id="nav-careers"
+            >
+              Careers
+            </NavLink>
+          </li>
+          <li>
+            <NavLink
               to="/contact"
               className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
               id="nav-contact"
@@ -260,6 +269,17 @@ export default function Navbar() {
                 id="mobile-nav-products"
               >
                 <span>Products</span>
+                <span aria-hidden="true">→</span>
+              </NavLink>
+            </li>
+            <li>
+              <NavLink
+                to="/careers"
+                onClick={closeMenu}
+                className={({ isActive }) => `mobile-nav-link ${isActive ? 'active' : ''}`}
+                id="mobile-nav-careers"
+              >
+                <span>Careers</span>
                 <span aria-hidden="true">→</span>
               </NavLink>
             </li>

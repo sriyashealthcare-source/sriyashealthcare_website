@@ -62,6 +62,7 @@ export default function AdminLayout() {
     if (p.includes('/admin/visitors')) return 'Anonymous Visitor Analytics';
     if (p.includes('/admin/journeys')) return 'Customer Browsing Journeys';
     if (p.includes('/admin/enquiries')) return 'Customer Enquiry Management';
+    if (p.includes('/admin/careers')) return 'Careers & Talent Management';
     if (p.includes('/admin/traffic-sources')) return 'Traffic Sources & Acquisition';
     if (p.includes('/admin/devices')) return 'Device & Technology Analytics';
     if (p.includes('/admin/reports')) return 'Analytics & Operational Reports';
@@ -208,6 +209,15 @@ export default function AdminLayout() {
           >
             <span className="admin-nav-icon">✉️</span>
             <span>Customer Enquiries</span>
+          </NavLink>
+
+          <NavLink
+            to="/admin/careers"
+            onClick={closeSidebar}
+            className={({ isActive }) => `admin-nav-item ${isActive ? 'active' : ''}`}
+          >
+            <span className="admin-nav-icon">💼</span>
+            <span>Careers</span>
           </NavLink>
 
           <div className="admin-nav-section-label">Catalogue Management</div>

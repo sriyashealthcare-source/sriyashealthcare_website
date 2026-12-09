@@ -38,6 +38,7 @@ const CLOUDINARY_FOLDERS = {
   homepage: 'sriyas-healthcare/homepage',
   contact: 'sriyas-healthcare/contact',
   banners: 'sriyas-healthcare/banners',
+  resumes: 'sriyas-healthcare/resumes',
   test: 'sriyas-healthcare/test'
 };
 

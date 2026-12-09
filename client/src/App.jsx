@@ -12,6 +12,7 @@ import Partners from './pages/customer/Partners';
 import PartnerProducts from './pages/customer/PartnerProducts';
 import PartnerCategoryOrProductDispatcher from './pages/customer/PartnerCategoryOrProductDispatcher';
 import ProductDetails from './pages/customer/ProductDetails';
+import Careers from './pages/customer/Careers';
 import Contact from './pages/customer/Contact';
 
 // Admin Pages
@@ -31,6 +32,7 @@ import BrandCategoryManagement from './pages/admin/BrandCategoryManagement';
 import AdminSettings from './pages/admin/AdminSettings';
 import HomepageEditor from './pages/admin/HomepageEditor';
 import AdminContactManagement from './pages/admin/AdminContactManagement';
+import AdminCareersManagement from './pages/admin/AdminCareersManagement';
 
 function NotFoundPage() {
   return (
@@ -65,6 +67,7 @@ export default function App() {
             <Route path="/products/:partnerSlug/:categorySlug/:subcategorySlug" element={<PartnerProducts />} />
             <Route path="/products/:partnerSlug/:categorySlug/:subcategorySlug/:productSlug" element={<ProductDetails />} />
             <Route path="/product/:slug" element={<ProductDetails />} />
+            <Route path="/careers" element={<Careers />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -78,6 +81,7 @@ export default function App() {
             <Route path="journeys" element={<VisitorJourneys />} />
             <Route path="analytics" element={<ProductAnalytics />} />
             <Route path="enquiries" element={<CustomerEnquiries />} />
+            <Route path="careers" element={<AdminCareersManagement />} />
             <Route path="traffic-sources" element={<TrafficSources />} />
             <Route path="devices" element={<DeviceAnalytics />} />
             <Route path="reports" element={<Reports />} />

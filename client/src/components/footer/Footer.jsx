@@ -204,6 +204,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/careers" className="footer-nav-link">
+                  Careers
+                </Link>
+              </li>
+              <li>
                 <Link to="/contact" className="footer-nav-link">
                   Contact &amp; Institutional Supply
                 </Link>
