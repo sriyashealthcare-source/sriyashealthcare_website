@@ -952,8 +952,10 @@
   margin: 0 0 clamp(16px, 2.2vh, 24px);
   font-family: var(--font-body);
   font-size: clamp(0.96rem, 1.22vw, 1.18rem);
+  font-weight: 500;
   line-height: 1.72;
-  color: var(--text-mute);
+  color: #000000;
+  opacity: 1;
   max-width: clamp(620px, 54vw, 820px);
   animation: hpHeroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
 }
@@ -4761,7 +4763,7 @@
   .hp-hero-intro {
     font-size: 0.875rem;
     line-height: 1.64;
-    color: #3a3a3a;
+    color: #000000;
     max-width: 36ch;
     margin: 0 auto 16px;
     padding-inline: 4px;
