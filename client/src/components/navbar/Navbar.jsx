@@ -68,6 +68,7 @@ export default function Navbar() {
 
   const isHeroTopTransparent = isHomepage && scrollProgress < 0.60 && !mobileMenuOpen;
   const isEmblemDocked = !isHomepage || scrollProgress >= 0.985;
+  const isHeroNavCentered = isHomepage && !isEmblemDocked;
 
   // Reveal navbar text smoothly as the emblem approaches and docks into navbar position (0.65 -> 1.0)
   const navTextOpacity = !isHomepage
@@ -88,7 +89,9 @@ export default function Navbar() {
       <nav
         className={`navbar ${isHomepage ? 'navbar--homepage' : ''} ${
           scrolled && !isHeroTopTransparent ? 'scrolled' : ''
-        } ${isHomepage && isHeroTopTransparent ? 'navbar--hero-top' : ''}`}
+        } ${isHomepage && isHeroTopTransparent ? 'navbar--hero-top' : ''} ${
+          isHeroNavCentered ? 'navbar--hero-nav-centered' : ''
+        }`}
         id="navbar"
         role="navigation"
         aria-label="Main Navigation"

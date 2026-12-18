@@ -52,6 +52,56 @@
   transition: opacity 0.28s ease;
 }
 
+/* -- Desktop Home Page App Bar: Centered Hero Links -> Right-Aligned Glide + Logo Fade/Slide (min-width: 768px ONLY) -- */
+@media (min-width: 768px) {
+  .navbar.navbar--homepage {
+    container-type: inline-size;
+  }
+
+  .navbar.navbar--homepage .nav-links {
+    transform: translateX(0);
+    will-change: transform;
+  }
+
+  .navbar.navbar--homepage.navbar--hero-nav-centered .nav-links {
+    transform: translateX(calc(-50cqi + 50%));
+  }
+
+  .navbar.navbar--homepage .nav-logo {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .navbar.navbar--homepage .nav-logo.nav-logo--morph-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .navbar.navbar--homepage .nav-logo .nav-logo-text,
+  .navbar.navbar--homepage .nav-logo .nav-tagline {
+    transform: translateX(0);
+    will-change: transform, opacity;
+  }
+
+  .navbar.navbar--homepage .nav-logo.nav-logo--morph-hidden .nav-logo-text,
+  .navbar.navbar--homepage .nav-logo.nav-logo--morph-hidden .nav-tagline {
+    transform: translateX(-14px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .navbar.navbar--homepage .nav-links {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .navbar.navbar--homepage .nav-logo .nav-logo-text,
+    .navbar.navbar--homepage .nav-logo .nav-tagline {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+}
+
 .hp-root {
   position: relative;
   width: 100%;
