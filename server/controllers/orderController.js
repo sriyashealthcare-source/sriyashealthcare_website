@@ -314,7 +314,7 @@ const updateAdminOrder = async (req, res, next) => {
 // DELETE /api/admin/orders/:id
 const deleteAdminOrder = async (req, res, next) => {
   try {
-    const deleted = await ProductOrder.findByIdAndDelete(req.params.id).lean();
+    const deleted = await ProductOrder.findByIdAndDelete(req.params.id);
     if (!deleted) {
       return res.status(404).json({ success: false, message: 'Order request not found.' });
     }

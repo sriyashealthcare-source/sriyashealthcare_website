@@ -27,7 +27,14 @@ const orderSubmitLimiter = rateLimit({
 // Public route: submit institutional order request (no pricing)
 publicOrderRouter.post('/', orderSubmitLimiter, submitProductOrder);
 
-// Protected Admin routes
+// Admin-protected routes directly on /api/orders (matching REST convention)
+publicOrderRouter.get('/summary', protectAdmin, getAdminOrdersSummary);
+publicOrderRouter.get('/', protectAdmin, getAdminOrders);
+publicOrderRouter.get('/:id', protectAdmin, getAdminOrderById);
+publicOrderRouter.patch('/:id', protectAdmin, updateAdminOrder);
+publicOrderRouter.delete('/:id', protectAdmin, deleteAdminOrder);
+
+// Protected Admin alias routes on /api/admin/orders
 adminOrderRouter.use(protectAdmin);
 adminOrderRouter.get('/summary', getAdminOrdersSummary);
 adminOrderRouter.get('/', getAdminOrders);
