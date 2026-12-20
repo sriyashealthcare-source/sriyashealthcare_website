@@ -35,7 +35,8 @@ function loadStore() {
     HomepageContent: [],
     ContactInformation: [],
     CareerJob: [],
-    CareerInquiry: []
+    CareerInquiry: [],
+    ProductOrder: []
   };
 }
 
@@ -51,7 +52,7 @@ function reloadStore() {
   const models = [
     'Brand', 'Category', 'Product', 'Admin', 'ProductView',
     'CustomerEnquiry', 'AdminNote', 'AnalyticsVisitor', 'AnalyticsSession', 'AnalyticsEvent',
-    'HomepageContent', 'ContactInformation', 'CareerJob', 'CareerInquiry'
+    'HomepageContent', 'ContactInformation', 'CareerJob', 'CareerInquiry', 'ProductOrder'
   ];
   for (const m of models) {
     if (!store[m]) store[m] = [];
@@ -492,6 +493,7 @@ function activateLocalDbAdapter() {
   const ContactInformation = require('../models/ContactInformation');
   const CareerJob = require('../models/CareerJob');
   const CareerInquiry = require('../models/CareerInquiry');
+  const ProductOrder = require('../models/ProductOrder');
 
   [
     Brand,
@@ -507,7 +509,8 @@ function activateLocalDbAdapter() {
     HomepageContent,
     ContactInformation,
     CareerJob,
-    CareerInquiry
+    CareerInquiry,
+    ProductOrder
   ].forEach(attachLocalAdapterToModel);
 }
 

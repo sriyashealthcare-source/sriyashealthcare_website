@@ -1,13 +1,36 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Link, Outlet, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { orderService } from '../services/orderService';
 import { SRIYAS_EMBLEM_URL } from '../utils/cloudinaryAssets';
 
 export default function AdminLayout() {
   const { admin, isAuthenticated, loading, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [newOrdersCount, setNewOrdersCount] = useState(0);
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    let active = true;
+    const loadSummary = () => {
+      orderService
+        .getAdminOrdersSummary()
+        .then((res) => {
+          if (active && res?.success) {
+            setNewOrdersCount(Number(res.newOrdersCount) || 0);
+          }
+        })
+        .catch(() => {});
+    };
+    loadSummary();
+    window.addEventListener('sriyas:orders-updated', loadSummary);
+    return () => {
+      active = false;
+      window.removeEventListener('sriyas:orders-updated', loadSummary);
+    };
+  }, [isAuthenticated, location.pathname]);
 
   // Auto-close sidebar drawer when navigating to another admin route
   useEffect(() => {
@@ -62,6 +85,7 @@ export default function AdminLayout() {
     if (p.includes('/admin/visitors')) return 'Anonymous Visitor Analytics';
     if (p.includes('/admin/journeys')) return 'Customer Browsing Journeys';
     if (p.includes('/admin/enquiries')) return 'Customer Enquiry Management';
+    if (p.includes('/admin/orders')) return 'Order Requests & Processing';
     if (p.includes('/admin/careers')) return 'Careers & Talent Management';
     if (p.includes('/admin/traffic-sources')) return 'Traffic Sources & Acquisition';
     if (p.includes('/admin/devices')) return 'Device & Technology Analytics';
@@ -202,6 +226,35 @@ export default function AdminLayout() {
           </NavLink>
 
           <div className="admin-nav-section-label">Customer CRM</div>
+          <NavLink
+            to="/admin/orders"
+            onClick={closeSidebar}
+            className={({ isActive }) => `admin-nav-item ${isActive ? 'active' : ''}`}
+          >
+            <span className="admin-nav-icon">🛒</span>
+            <span style={{ flex: 1 }}>Orders</span>
+            {newOrdersCount > 0 && (
+              <span
+                id="admin-orders-nav-badge"
+                style={{
+                  minWidth: '20px',
+                  height: '20px',
+                  padding: '0 6px',
+                  borderRadius: '999px',
+                  background: '#c5a059',
+                  color: '#ffffff',
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                {newOrdersCount}
+              </span>
+            )}
+          </NavLink>
+
           <NavLink
             to="/admin/enquiries"
             onClick={closeSidebar}

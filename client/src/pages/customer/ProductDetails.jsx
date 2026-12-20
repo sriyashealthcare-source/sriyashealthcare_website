@@ -5,6 +5,7 @@ import { analyticsService } from '../../services/analyticsService';
 import { useEnquiry } from '../../context/EnquiryContext';
 import ImageGallery from '../../components/product-details/ImageGallery';
 import ProductCard from '../../components/product/ProductCard';
+import AddToCartButton from '../../components/cart/AddToCartButton';
 import SeoHead from '../../components/common/SeoHead';
 import { resolveAssetUrl } from '../../utils/session';
 import { SRIYAS_EMBLEM_URL } from '../../utils/cloudinaryAssets';
@@ -629,24 +630,28 @@ export default function ProductDetails() {
             </div>
           )}
 
-          <div style={{ marginTop: '28px', display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <button
-              type="button"
-              className="hero-cta"
-              id="enquire-prod-btn"
-              onClick={() => openDrawer({ product })}
-              style={{ display: 'inline-flex', padding: '13px 32px', fontSize: '0.92rem', cursor: 'pointer', border: 'none' }}
-            >
-              ✉ Enquire About This Product
-            </button>
-            <Link
-              to="/contact"
-              state={{ productId: product._id, productName: product.name }}
-              className="detail-back"
-              style={{ marginBottom: 0, padding: '12px 20px', textDecoration: 'none' }}
-            >
-              Full Contact Page
-            </Link>
+          <div style={{ marginTop: '28px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <AddToCartButton product={product} variant="detail" />
+
+            <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center' }}>
+              <button
+                type="button"
+                className="hero-cta"
+                id="enquire-prod-btn"
+                onClick={() => openDrawer({ product })}
+                style={{ display: 'inline-flex', padding: '13px 32px', fontSize: '0.92rem', cursor: 'pointer', border: 'none' }}
+              >
+                ✉ Enquire About This Product
+              </button>
+              <Link
+                to="/contact"
+                state={{ productId: product._id, productName: product.name }}
+                className="detail-back"
+                style={{ marginBottom: 0, padding: '12px 20px', textDecoration: 'none' }}
+              >
+                Full Contact Page
+              </Link>
+            </div>
           </div>
         </div>
       </div>

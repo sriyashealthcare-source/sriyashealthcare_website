@@ -4,7 +4,9 @@ import Navbar from '../components/navbar/Navbar';
 import Footer from '../components/footer/Footer';
 import { HomepageScrollProvider } from '../context/HomepageScrollContext';
 import { EnquiryProvider } from '../context/EnquiryContext';
+import { CartProvider } from '../context/CartContext';
 import FloatingEnquiryWidget from '../components/enquiry/FloatingEnquiryWidget';
+import CartDrawer from '../components/cart/CartDrawer';
 import { initializeAnalyticsSession, trackAnalyticsEvent } from '../utils/session';
 
 export default function CustomerLayout() {
@@ -57,19 +59,22 @@ export default function CustomerLayout() {
 
   return (
     <EnquiryProvider>
-      <HomepageScrollProvider>
-        <div className="customer-layout">
-          <a href="#main-content" className="skip-link">
-            Skip to main content
-          </a>
-          <Navbar />
-          <main id="main-content" className="customer-main">
-            <Outlet />
-          </main>
-          <Footer />
-          <FloatingEnquiryWidget />
-        </div>
-      </HomepageScrollProvider>
+      <CartProvider>
+        <HomepageScrollProvider>
+          <div className="customer-layout">
+            <a href="#main-content" className="skip-link">
+              Skip to main content
+            </a>
+            <Navbar />
+            <main id="main-content" className="customer-main">
+              <Outlet />
+            </main>
+            <Footer />
+            <CartDrawer />
+            <FloatingEnquiryWidget />
+          </div>
+        </HomepageScrollProvider>
+      </CartProvider>
     </EnquiryProvider>
   );
 }

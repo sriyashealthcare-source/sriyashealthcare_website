@@ -20,6 +20,7 @@ const { publicEnquiryRouter, adminEnquiryRouter } = require('./routes/enquiryRou
 const { publicHomepageRouter, adminHomepageRouter } = require('./routes/homepageRoutes');
 const { publicContactRouter, adminContactRouter } = require('./routes/contactRoutes');
 const { publicCareerRouter, adminCareerRouter } = require('./routes/careerRoutes');
+const { publicOrderRouter, adminOrderRouter } = require('./routes/orderRoutes');
 
 const app = express();
 
@@ -122,6 +123,7 @@ app.use('/api/enquiries', publicEnquiryRouter);
 app.use('/api/homepage', publicHomepageRouter);
 app.use('/api/contact-information', publicContactRouter);
 app.use('/api/careers', publicCareerRouter);
+app.use('/api/orders', publicOrderRouter);
 
 // Mount Protected Administrator Routes
 app.use('/api/admin/products', adminProductRouter);
@@ -132,6 +134,7 @@ app.use('/api/admin/enquiries', adminEnquiryRouter);
 app.use('/api/admin/homepage', adminHomepageRouter);
 app.use('/api/admin/contact-information', adminContactRouter);
 app.use('/api/admin/careers', adminCareerRouter);
+app.use('/api/admin/orders', adminOrderRouter);
 
 // Error Handling Middleware
 app.use(notFound);

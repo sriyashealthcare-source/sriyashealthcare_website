@@ -4,6 +4,7 @@ import { productService } from '../../services/productService';
 import { resolveAssetUrl } from '../../utils/session';
 import GlobalSearchBar from '../../components/common/GlobalSearchBar';
 import SeoHead from '../../components/common/SeoHead';
+import AddToCartButton from '../../components/cart/AddToCartButton';
 
 export default function Partners() {
   const [brands, setBrands] = useState([]);
@@ -444,14 +445,17 @@ export default function Partners() {
                   )}`;
 
                   return (
-                    <Link
+                    <article
                       key={product._id || product.slug}
-                      to={productPath}
                       className="global-search-card"
                       role="listitem"
-                      aria-label={`View clinical details for ${product.name}`}
                     >
-                      <div className="global-search-card-thumb-wrap">
+                      <Link
+                        to={productPath}
+                        className="global-search-card-thumb-wrap"
+                        aria-label={`View clinical details for ${product.name}`}
+                        style={{ textDecoration: 'none', color: 'inherit' }}
+                      >
                         {imgUrl ? (
                           <img
                             src={imgUrl}
@@ -464,36 +468,41 @@ export default function Partners() {
                             <span className="partner-card-fallback-icon">🔬</span>
                           </div>
                         )}
-                      </div>
+                      </Link>
 
                       <div className="global-search-card-body">
-                        <div className="global-search-card-meta">
-                          <span className="global-search-card-brand-badge">
-                            {brandLogo ? (
-                              <img
-                                src={brandLogo}
-                                alt=""
-                                className="global-search-card-brand-logo"
-                              />
-                            ) : null}
-                            <span>{brandName}</span>
-                          </span>
+                        <Link
+                          to={productPath}
+                          style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+                        >
+                          <div className="global-search-card-meta">
+                            <span className="global-search-card-brand-badge">
+                              {brandLogo ? (
+                                <img
+                                  src={brandLogo}
+                                  alt=""
+                                  className="global-search-card-brand-logo"
+                                />
+                              ) : null}
+                              <span>{brandName}</span>
+                            </span>
 
-                          <span className="global-search-card-cat" title={catName}>
-                            {catName}
-                          </span>
-                        </div>
+                            <span className="global-search-card-cat" title={catName}>
+                              {catName}
+                            </span>
+                          </div>
 
-                        <h3 className="global-search-card-title">{product.name}</h3>
+                          <h3 className="global-search-card-title">{product.name}</h3>
 
-                        <p className="global-search-card-desc">
-                          {product.shortSpecification ||
-                            product.description ||
-                            `Premium medical and clinical solution distributed by Sriyas Healthcare.`}
-                        </p>
+                          <p className="global-search-card-desc">
+                            {product.shortSpecification ||
+                              product.description ||
+                              `Premium medical and clinical solution distributed by Sriyas Healthcare.`}
+                          </p>
+                        </Link>
 
-                        <div className="global-search-card-footer">
-                          <span className="global-search-card-cta">
+                        <div className="global-search-card-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                          <Link to={productPath} className="global-search-card-cta" style={{ textDecoration: 'none' }}>
                             <span>View Details</span>
                             <svg
                               width="16"
@@ -510,10 +519,11 @@ export default function Partners() {
                                 strokeLinejoin="round"
                               />
                             </svg>
-                          </span>
+                          </Link>
+                          <AddToCartButton product={product} variant="card" />
                         </div>
                       </div>
-                    </Link>
+                    </article>
                   );
                 })}
               </div>

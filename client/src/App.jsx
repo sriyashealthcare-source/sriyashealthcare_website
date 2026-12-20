@@ -33,6 +33,7 @@ import AdminSettings from './pages/admin/AdminSettings';
 import HomepageEditor from './pages/admin/HomepageEditor';
 import AdminContactManagement from './pages/admin/AdminContactManagement';
 import AdminCareersManagement from './pages/admin/AdminCareersManagement';
+import AdminOrdersManagement from './pages/admin/AdminOrdersManagement';
 
 function NotFoundPage() {
   return (
@@ -81,6 +82,7 @@ export default function App() {
             <Route path="journeys" element={<VisitorJourneys />} />
             <Route path="analytics" element={<ProductAnalytics />} />
             <Route path="enquiries" element={<CustomerEnquiries />} />
+            <Route path="orders" element={<AdminOrdersManagement />} />
             <Route path="careers" element={<AdminCareersManagement />} />
             <Route path="traffic-sources" element={<TrafficSources />} />
             <Route path="devices" element={<DeviceAnalytics />} />
