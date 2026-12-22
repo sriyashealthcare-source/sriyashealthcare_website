@@ -4066,7 +4066,7 @@
   }
 
   .home-viewport-section.hp-people--leadership .hp-section-header {
-    margin-bottom: clamp(0.75rem, 2vh, 1.5rem) !important;
+    margin-bottom: clamp(1.75rem, 3.8vh, 2.75rem) !important;
   }
 
   .home-viewport-section.hp-people--leadership .hp-eyebrow {
@@ -4091,16 +4091,16 @@
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
-    gap: clamp(0.75rem, 1.8vh, 1.25rem) !important;
-    max-width: 1040px !important;
+    gap: clamp(0.85rem, 2vh, 1.4rem) !important;
+    max-width: 840px !important;
     width: 100% !important;
     margin: 0 auto !important;
   }
 
   .home-viewport-section.hp-people--leadership .hp-leadership-row {
     display: grid !important;
-    grid-template-columns: 1fr auto !important;
-    gap: clamp(1.75rem, 3.5vw, 3.5rem) !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    gap: clamp(1.75rem, 3vw, 2.75rem) !important;
     align-items: center !important;
     width: 100% !important;
     background: transparent !important;
@@ -4115,16 +4115,11 @@
   }
 
   .home-viewport-section.hp-people--leadership .hp-leadership-row--reversed {
-    grid-template-columns: auto 1fr !important;
+    grid-template-columns: auto minmax(0, 1fr) !important;
   }
 
-  /* Row 1 (Manivannan M): Shift photo inward to the left so it feels balanced and not stranded on the far right */
   .home-viewport-section.hp-people--leadership .hp-leadership-row--even {
     grid-template-columns: minmax(0, 1fr) auto !important;
-  }
-
-  .home-viewport-section.hp-people--leadership .hp-leadership-row--even .hp-leadership-photo-wrap {
-    margin-right: clamp(3rem, 7vw, 7.5rem) !important;
   }
 
   /* Two-Sided Convergence Animations for Desktop Viewport */
