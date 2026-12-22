@@ -262,13 +262,10 @@ export default function Partners() {
           </nav>
         </div>
 
-        {/* ─── 1. GLOBAL SEARCH HERO SECTION ─── */}
+        {/* ─── 1. STREAMLINED PRODUCTS DIRECTORY HEADER & SEARCH ─── */}
       <div className="products-global-search-hero">
         <div className="partners-eyebrow">AUTHORIZED MEDICAL DISTRIBUTOR</div>
         <h1 className="products-search-heading">Find the Right Healthcare Product</h1>
-        <p className="products-search-sub">
-          Search across our complete surgical and medical product catalogue.
-        </p>
 
         <GlobalSearchBar
           value={searchQuery}
@@ -279,6 +276,12 @@ export default function Partners() {
           id="global-product-search-input"
           ariaLabel="Search surgical and medical products across all manufacturers"
         />
+
+        <p className="products-search-sub products-directory-intro">
+          We partner with world-class manufacturers to bring premium surgical and healthcare products
+          to providers across India. Select a partner below to explore their dedicated product catalogue.
+        </p>
+        <div className="gold-accent-line" />
       </div>
 
       <div className="partners-container">
@@ -534,16 +537,6 @@ export default function Partners() {
         {/* ─── 3. PARTNER DIRECTORY (Standard view when search is empty or as footer alternative) ─── */}
         {(!isSearchActive || displayedResults.length === 0) && (
           <div className="partners-directory-section" style={{ marginTop: isSearchActive ? '48px' : '0' }}>
-            <div className="section-header partners-page-header">
-              <div className="partners-eyebrow">AUTHORIZED MEDICAL DISTRIBUTOR</div>
-              <h2>OUR PARTNERS</h2>
-              <p>
-                We partner with world-class manufacturers to bring premium surgical and healthcare products
-                to providers across India. Select a partner below to explore their dedicated product catalogue.
-              </p>
-              <div className="gold-accent-line" />
-            </div>
-
             {loading && (
               <div className="state-container" style={{ minHeight: '380px' }}>
                 <div className="spinner" />

@@ -3005,7 +3005,7 @@ body.mobile-nav-open .hp-hero-morph-traveler {
 /* ═══ REDESIGNED GLOBAL & SECTIONAL SEARCH UI ═══ */
 .products-global-search-hero {
   max-width: 860px;
-  margin: 0 auto 36px;
+  margin: 0 auto 44px;
   text-align: center;
   padding: 0 16px;
 }
@@ -3015,7 +3015,7 @@ body.mobile-nav-open .hp-hero-morph-traveler {
   font-size: clamp(1.8rem, 3.2vw, 2.5rem);
   font-weight: 700;
   color: var(--ink);
-  margin: 0 0 10px;
+  margin: 0 0 22px;
   letter-spacing: -0.01em;
 }
 
@@ -3026,6 +3026,12 @@ body.mobile-nav-open .hp-hero-morph-traveler {
   max-width: 620px;
   margin: 0 auto 24px;
   line-height: 1.55;
+}
+
+.products-directory-intro {
+  max-width: 720px;
+  margin: 22px auto 22px;
+  line-height: 1.65;
 }
 
 .sh-search-bar-wrap {
