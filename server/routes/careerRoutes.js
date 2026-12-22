@@ -4,6 +4,7 @@ const {
   getPublicJobs,
   getPublicJobById,
   submitCareerInquiry,
+  updateCareerApplication,
   getAdminJobs,
   createAdminJob,
   updateAdminJob,
@@ -30,7 +31,10 @@ const careerInquiryLimiter = rateLimit({
 const publicCareerRouter = express.Router();
 publicCareerRouter.get('/jobs', getPublicJobs);
 publicCareerRouter.get('/jobs/:id', getPublicJobById);
+publicCareerRouter.post('/applications', careerInquiryLimiter, uploadCareerApplicationFiles, submitCareerInquiry);
+publicCareerRouter.put('/applications/:id', careerInquiryLimiter, uploadCareerApplicationFiles, updateCareerApplication);
 publicCareerRouter.post('/inquiries', careerInquiryLimiter, uploadCareerApplicationFiles, submitCareerInquiry);
+publicCareerRouter.put('/inquiries/:id', careerInquiryLimiter, uploadCareerApplicationFiles, updateCareerApplication);
 
 const adminCareerRouter = express.Router();
 adminCareerRouter.use(protectAdmin);

@@ -728,6 +728,18 @@ export default function AdminCareersManagement() {
                         </td>
                         <td>
                           <div className="admin-prod-name">{inq.full_name}</div>
+                          {inq.application_reference && (
+                            <div
+                              style={{
+                                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+                                fontSize: '0.72rem',
+                                fontWeight: 700,
+                                color: '#8A6A1F'
+                              }}
+                            >
+                              {inq.application_reference}
+                            </div>
+                          )}
                           <div style={{ fontSize: '0.76rem', color: 'var(--text-mute)' }}>
                             📍 {inq.country_city}
                           </div>
@@ -819,7 +831,27 @@ export default function AdminCareersManagement() {
                           </select>
                         </td>
                         <td style={{ fontSize: '0.78rem', color: 'var(--text-mute)', whiteSpace: 'nowrap' }}>
-                          {formatDate(inq.submitted_at)}
+                          <div>{formatDate(inq.submitted_at)}</div>
+                          {inq.is_edited && (
+                            <div
+                              title={inq.edited_at ? `Last edited: ${formatDate(inq.edited_at)}` : 'Candidate edited this response'}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                marginTop: '4px',
+                                padding: '2px 7px',
+                                borderRadius: '999px',
+                                background: '#FEF3C7',
+                                border: '1px solid #F59E0B',
+                                color: '#92400E',
+                                fontSize: '0.7rem',
+                                fontWeight: 700
+                              }}
+                            >
+                              ✎ Edited{inq.edited_at ? ` · ${formatDate(inq.edited_at)}` : ''}
+                            </div>
+                          )}
                         </td>
                         <td style={{ textAlign: 'right' }}>
                           <div style={{ display: 'inline-flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
@@ -1037,8 +1069,41 @@ export default function AdminCareersManagement() {
                   </a>
                 )}
                 <div>
-                  <div style={{ fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--gold-dark)' }}>
-                    {selectedInquiry.job_title}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <span style={{ fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--gold-dark)' }}>
+                      {selectedInquiry.job_title}
+                    </span>
+                    {selectedInquiry.application_reference && (
+                      <span
+                        style={{
+                          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+                          fontSize: '0.72rem',
+                          fontWeight: 700,
+                          padding: '2px 7px',
+                          borderRadius: '6px',
+                          background: '#FBF9F4',
+                          border: '1px solid rgba(197, 160, 89, 0.45)',
+                          color: '#6E5316'
+                        }}
+                      >
+                        {selectedInquiry.application_reference}
+                      </span>
+                    )}
+                    {selectedInquiry.is_edited && (
+                      <span
+                        style={{
+                          fontSize: '0.7rem',
+                          fontWeight: 700,
+                          padding: '2px 8px',
+                          borderRadius: '999px',
+                          background: '#FEF3C7',
+                          border: '1px solid #F59E0B',
+                          color: '#92400E'
+                        }}
+                      >
+                        ✎ Edited{selectedInquiry.edit_count > 1 ? ` (${selectedInquiry.edit_count}×)` : ''}
+                      </span>
+                    )}
                   </div>
                   <h3 style={{ margin: '4px 0 0' }}>{selectedInquiry.full_name}</h3>
                   {selectedInquiry.candidate_photo_url && (
@@ -1092,6 +1157,11 @@ export default function AdminCareersManagement() {
               <div>
                 <strong style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-mute)', textTransform: 'uppercase' }}>Submitted</strong>
                 <span>{formatDate(selectedInquiry.submitted_at)}</span>
+                {selectedInquiry.is_edited && selectedInquiry.edited_at && (
+                  <div style={{ fontSize: '0.74rem', color: '#92400E', fontWeight: 600, marginTop: '2px' }}>
+                    ✎ Last Edited: {formatDate(selectedInquiry.edited_at)}
+                  </div>
+                )}
               </div>
               {selectedInquiry.linkedin_or_portfolio_url && (
                 <div style={{ gridColumn: '1 / -1' }}>

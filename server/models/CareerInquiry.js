@@ -14,6 +14,29 @@ const careerInquirySchema = new mongoose.Schema(
       default: 'General Career Inquiry',
       index: true
     },
+    application_reference: {
+      type: String,
+      trim: true,
+      default: '',
+      index: true
+    },
+    edit_token_hash: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    is_edited: {
+      type: Boolean,
+      default: false
+    },
+    edited_at: {
+      type: Date,
+      default: null
+    },
+    edit_count: {
+      type: Number,
+      default: 0
+    },
     full_name: {
       type: String,
       required: [true, 'Full name is required'],

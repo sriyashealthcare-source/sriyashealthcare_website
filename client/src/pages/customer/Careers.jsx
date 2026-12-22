@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { careerService } from '../../services/careerService';
 import { useContactInfo } from '../../context/ContactContext';
-import { trackAnalyticsEvent } from '../../utils/session';
+import { trackAnalyticsEvent, resolveAssetUrl } from '../../utils/session';
 import SeoHead from '../../components/common/SeoHead';
 import { SRIYAS_EMBLEM_URL } from '../../utils/cloudinaryAssets';
 import '../../styles/careers.css';
@@ -46,6 +46,18 @@ function formatAadhaarInput(raw) {
 
 const MAX_KYC_BYTES = 5 * 1024 * 1024; // 5 MB
 
+function isValidProfileUrl(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return false;
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    return ['http:', 'https:'].includes(parsed.protocol) && Boolean(parsed.hostname) && parsed.hostname.includes('.');
+  } catch (_) {
+    return false;
+  }
+}
+
 export default function Careers() {
   const { primaryEmail, primaryPhone } = useContactInfo();
 
@@ -82,11 +94,21 @@ export default function Careers() {
   const [submitSuccess, setSubmitSuccess] = useState('');
   const [submitError, setSubmitError] = useState('');
 
+  // Post-submission confirmation & Google Forms-style "Edit your response" state
+  const [submittedReceipt, setSubmittedReceipt] = useState(null);
+  const [isEditingResponse, setIsEditingResponse] = useState(false);
+  const [existingFiles, setExistingFiles] = useState({
+    photo: null,
+    aadhaarCard: null,
+    resume: null
+  });
+
   const formSectionRef = useRef(null);
   const fullNameInputRef = useRef(null);
   const emailInputRef = useRef(null);
   const phoneInputRef = useRef(null);
   const locationInputRef = useRef(null);
+  const linkedinInputRef = useRef(null);
   const photoInputRef = useRef(null);
   const aadhaarInputRef = useRef(null);
   const aadhaarCardInputRef = useRef(null);
@@ -168,6 +190,9 @@ export default function Careers() {
 
   const handleApplyForJob = (job) => {
     setDetailJob(null);
+    setSubmittedReceipt(null);
+    setIsEditingResponse(false);
+    setExistingFiles({ photo: null, aadhaarCard: null, resume: null });
     setSelectedRoleId(job ? String(job.id || job._id) : 'general');
     setSubmitSuccess('');
     setSubmitError('');
@@ -179,6 +204,94 @@ export default function Careers() {
         fullNameInputRef.current?.focus({ preventScroll: true });
       }, 400);
     }, 60);
+  };
+
+  const resetFormFields = () => {
+    setFullName('');
+    setEmail('');
+    setCountryCode('+91');
+    setCustomCode('+');
+    setPhoneNumber('');
+    setCountryCity('');
+    setLinkedinUrl('');
+    setCandidatePhotoFile(null);
+    setCandidatePhotoPreviewUrl('');
+    setAadhaarNumber('');
+    setAadhaarCardFile(null);
+    setKycConsent(false);
+    setMessage('');
+    setResumeFile(null);
+    setExistingFiles({ photo: null, aadhaarCard: null, resume: null });
+    if (photoInputRef.current) photoInputRef.current.value = '';
+    if (aadhaarCardInputRef.current) aadhaarCardInputRef.current.value = '';
+    if (resumeInputRef.current) resumeInputRef.current.value = '';
+    setFieldErrors({});
+  };
+
+  const handleStartEditResponse = () => {
+    if (!submittedReceipt) return;
+    const snap = submittedReceipt.snapshot;
+    const inq = submittedReceipt.inquiry || {};
+
+    setSelectedRoleId(snap.selectedRoleId || (inq.job_id ? String(inq.job_id) : 'general'));
+    setFullName(snap.fullName ?? inq.full_name ?? '');
+    setEmail(snap.email ?? inq.email ?? '');
+    setCountryCode(snap.countryCode || '+91');
+    setCustomCode(snap.customCode || '+');
+    setPhoneNumber(snap.phoneNumber || '');
+    setCountryCity(snap.countryCity ?? inq.country_city ?? '');
+    setLinkedinUrl(snap.linkedinUrl ?? inq.linkedin_or_portfolio_url ?? '');
+    setAadhaarNumber(snap.aadhaarNumber || '');
+    setMessage(snap.message ?? inq.message ?? '');
+    setKycConsent(true);
+
+    // Preserve previously uploaded files unless user explicitly picks replacements
+    setCandidatePhotoFile(null);
+    setCandidatePhotoPreviewUrl('');
+    setAadhaarCardFile(null);
+    setResumeFile(null);
+    if (photoInputRef.current) photoInputRef.current.value = '';
+    if (aadhaarCardInputRef.current) aadhaarCardInputRef.current.value = '';
+    if (resumeInputRef.current) resumeInputRef.current.value = '';
+
+    setExistingFiles({
+      photo: inq.candidate_photo_url
+        ? { url: inq.candidate_photo_url, filename: inq.candidate_photo_filename || 'Uploaded Photograph' }
+        : null,
+      aadhaarCard: inq.aadhaar_card_url
+        ? { url: inq.aadhaar_card_url, filename: inq.aadhaar_card_filename || 'Uploaded ID Card' }
+        : null,
+      resume: inq.resume_url
+        ? { url: inq.resume_url, filename: inq.resume_filename || 'Uploaded Resume' }
+        : null
+    });
+
+    setFieldErrors({});
+    setSubmitError('');
+    setSubmitSuccess('');
+    setIsEditingResponse(true);
+
+    setTimeout(() => {
+      formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  };
+
+  const handleCancelEditResponse = () => {
+    setIsEditingResponse(false);
+    setSubmitError('');
+    setFieldErrors({});
+  };
+
+  const handleSubmitAnotherResponse = () => {
+    setSubmittedReceipt(null);
+    setIsEditingResponse(false);
+    setSubmitSuccess('');
+    setSubmitError('');
+    resetFormFields();
+    setTimeout(() => {
+      formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      fullNameInputRef.current?.focus({ preventScroll: true });
+    }, 50);
   };
 
   const validateSingleField = (name, value) => {
@@ -196,15 +309,19 @@ export default function Careers() {
     if (name === 'country_city') {
       return val.length >= 2 ? '' : 'Please enter your current city and country.';
     }
+    if (name === 'linkedin_or_portfolio_url') {
+      return isValidProfileUrl(val)
+        ? ''
+        : 'Please enter a valid LinkedIn or Portfolio URL (e.g., https://www.linkedin.com/in/your-profile).';
+    }
     if (name === 'aadhaar_number') {
-      if (!val) return '';
       const digits = val.replace(/\D/g, '');
       return digits.length === 12
         ? ''
-        : 'Please enter a valid 12-digit Aadhaar number (XXXX XXXX XXXX) or leave blank.';
+        : 'Please enter a valid 12-digit Aadhaar number (XXXX XXXX XXXX).';
     }
     if (name === 'message') {
-      return val.length >= 10 ? '' : 'Please share a brief message or question (at least 10 characters).';
+      return val.length >= 10 ? '' : 'Please share a brief introduction or cover note (at least 10 characters).';
     }
     return '';
   };
@@ -335,15 +452,27 @@ export default function Careers() {
     setSubmitSuccess('');
     setSubmitError('');
 
+    const isEditing = Boolean(isEditingResponse && submittedReceipt?.id);
+    const hasPhoto = Boolean(candidatePhotoFile || (isEditing && existingFiles.photo?.url));
+    const hasAadhaarCard = Boolean(aadhaarCardFile || (isEditing && existingFiles.aadhaarCard?.url));
+    const hasResume = Boolean(resumeFile || (isEditing && existingFiles.resume?.url));
+
     const errors = {
       full_name: validateSingleField('full_name', fullName),
       email: validateSingleField('email', email),
       phone: validateSingleField('phone', phoneNumber),
       country_city: validateSingleField('country_city', countryCity),
-      candidate_photo: candidatePhotoFile
+      linkedin_or_portfolio_url: validateSingleField('linkedin_or_portfolio_url', linkedinUrl),
+      candidate_photo: hasPhoto
         ? ''
-        : 'Please upload your candidate photograph (JPG, PNG, or WEBP, max 5 MB).',
+        : 'Candidate photograph is required (JPG, JPEG, PNG, or WEBP, max 5 MB).',
       aadhaar_number: validateSingleField('aadhaar_number', aadhaarNumber),
+      aadhaar_card: hasAadhaarCard
+        ? ''
+        : 'Aadhaar / ID Card document upload is required (JPG, JPEG, PNG, or PDF, max 5 MB).',
+      resume: hasResume
+        ? ''
+        : 'Resume / CV upload is required (PDF, DOC, or DOCX, max 10 MB).',
       message: validateSingleField('message', message),
       kyc_consent: kycConsent
         ? ''
@@ -358,8 +487,11 @@ export default function Careers() {
         email: emailInputRef,
         phone: phoneInputRef,
         country_city: locationInputRef,
+        linkedin_or_portfolio_url: linkedinInputRef,
         candidate_photo: photoInputRef,
         aadhaar_number: aadhaarInputRef,
+        aadhaar_card: aadhaarCardInputRef,
+        resume: resumeInputRef,
         message: messageInputRef,
         kyc_consent: kycConsentInputRef
       };
@@ -384,51 +516,93 @@ export default function Careers() {
     fd.append('phone', combinedPhone);
     fd.append('country_city', countryCity.trim());
     fd.append('linkedin_or_portfolio_url', linkedinUrl.trim());
-    fd.append('candidate_photo', candidatePhotoFile);
-    if (aadhaarNumber.trim()) {
-      fd.append('aadhaar_number', aadhaarNumber.replace(/\D/g, ''));
+    fd.append('aadhaar_number', aadhaarNumber.replace(/\D/g, ''));
+    fd.append('kyc_consent', 'true');
+    fd.append('message', message.trim());
+
+    if (candidatePhotoFile) {
+      fd.append('candidate_photo', candidatePhotoFile);
     }
     if (aadhaarCardFile) {
       fd.append('aadhaar_card', aadhaarCardFile);
     }
-    fd.append('kyc_consent', 'true');
-    fd.append('message', message.trim());
     if (resumeFile) {
       fd.append('resume', resumeFile);
     }
 
+    const formSnapshot = {
+      selectedRoleId,
+      fullName: fullName.trim(),
+      email: email.trim().toLowerCase(),
+      countryCode,
+      customCode,
+      phoneNumber: phoneNumber.trim(),
+      countryCity: countryCity.trim(),
+      linkedinUrl: linkedinUrl.trim(),
+      aadhaarNumber: formatAadhaarInput(aadhaarNumber),
+      message: message.trim()
+    };
+
     try {
       setSubmitting(true);
-      const res = await careerService.submitCareerInquiry(fd);
-      setSubmitSuccess(
-        res?.message ||
-          'Thank you for reaching out to Sriyas Healthcare. Your application / role inquiry has been submitted successfully.'
-      );
-      setFullName('');
-      setEmail('');
-      setPhoneNumber('');
-      setCountryCity('');
-      setLinkedinUrl('');
-      setCandidatePhotoFile(null);
-      setCandidatePhotoPreviewUrl('');
-      setAadhaarNumber('');
-      setAadhaarCardFile(null);
-      setKycConsent(false);
-      setMessage('');
-      setResumeFile(null);
-      if (photoInputRef.current) photoInputRef.current.value = '';
-      if (aadhaarCardInputRef.current) aadhaarCardInputRef.current.value = '';
-      if (resumeInputRef.current) resumeInputRef.current.value = '';
-      setFieldErrors({});
-      trackAnalyticsEvent('career_inquiry_submit', {
-        jobTitle: resolvedTitle,
-        hasResume: Boolean(resumeFile),
-        hasIdDocument: Boolean(aadhaarCardFile)
-      });
+      if (isEditing) {
+        fd.append('edit_token', submittedReceipt.edit_token);
+        const res = await careerService.updateCareerApplication(
+          submittedReceipt.id,
+          fd,
+          submittedReceipt.edit_token
+        );
+        const updatedInquiry = res?.inquiry || submittedReceipt.inquiry;
+        setSubmittedReceipt({
+          ...submittedReceipt,
+          application_reference:
+            res?.application_reference ||
+            updatedInquiry?.application_reference ||
+            submittedReceipt.application_reference,
+          inquiry: updatedInquiry,
+          isEdited: true,
+          snapshot: formSnapshot
+        });
+        setIsEditingResponse(false);
+        setSubmitSuccess(
+          res?.message || 'Your career application response has been updated successfully.'
+        );
+        setFieldErrors({});
+        trackAnalyticsEvent('career_application_edit', {
+          jobTitle: resolvedTitle
+        });
+      } else {
+        const res = await careerService.submitCareerInquiry(fd);
+        const createdInquiry = res?.inquiry || {};
+        setSubmittedReceipt({
+          id: createdInquiry.id || createdInquiry._id,
+          application_reference:
+            res?.application_reference || createdInquiry.application_reference || '',
+          edit_token: res?.edit_token || '',
+          inquiry: createdInquiry,
+          isEdited: false,
+          snapshot: formSnapshot
+        });
+        setIsEditingResponse(false);
+        setSubmitSuccess(
+          res?.message ||
+            'Thank you for applying to Sriyas Healthcare. Your application has been received and our team will review and get back to you shortly.'
+        );
+        resetFormFields();
+        trackAnalyticsEvent('career_inquiry_submit', {
+          jobTitle: resolvedTitle,
+          hasResume: true,
+          hasIdDocument: true
+        });
+      }
+      setTimeout(() => {
+        formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
     } catch (err) {
       setSubmitError(
         err.response?.data?.message ||
-          'Unable to submit your career inquiry right now. Please try again or email us directly.'
+          err.response?.data?.error ||
+          'Unable to submit your career application right now. Please try again or email us directly.'
       );
     } finally {
       setSubmitting(false);
@@ -688,7 +862,7 @@ export default function Careers() {
               <ul className="careers-aside-points">
                 <li>
                   <span className="careers-aside-check" aria-hidden="true">✓</span>
-                  <span>Resume upload is optional — enquire first without any barriers.</span>
+                  <span>Unified application for open job roles and general career inquiries.</span>
                 </li>
                 <li>
                   <span className="careers-aside-check" aria-hidden="true">✓</span>
@@ -696,7 +870,7 @@ export default function Careers() {
                 </li>
                 <li>
                   <span className="careers-aside-check" aria-hidden="true">✓</span>
-                  <span>Every inquiry goes directly to the Sriyas Healthcare administration team.</span>
+                  <span>Edit your submitted response anytime immediately after submission.</span>
                 </li>
               </ul>
 
@@ -717,38 +891,137 @@ export default function Careers() {
               </div>
             </aside>
 
-            {/* Right Application & Inquiry Form */}
+            {/* Right Application & Inquiry Form OR Post-Submission Confirmation Card */}
             <div className="careers-form-card">
-              <h2 id="career-form-heading" className="careers-form-title">
-                Career Application &amp; Role Inquiry
-              </h2>
-              <p className="careers-form-subtitle">
-                Applying or enquiring for: <strong>{selectedRoleLabel}</strong>
-              </p>
+              {submittedReceipt && !isEditingResponse ? (
+                <div className="careers-confirmation-card" role="status" aria-live="polite">
+                  <div className="careers-confirmation-icon" aria-hidden="true">✓</div>
+                  <h2 id="career-form-heading" className="careers-form-title">
+                    {submittedReceipt.isEdited
+                      ? 'Your Response Has Been Updated'
+                      : 'Application Submitted Successfully'}
+                  </h2>
+                  <p className="careers-form-subtitle" style={{ marginBottom: '16px' }}>
+                    {submitSuccess ||
+                      'Thank you for applying to Sriyas Healthcare. Your application has been received by our hiring team.'}
+                  </p>
 
-              {submitSuccess && (
-                <div className="careers-alert careers-alert--success" role="status" aria-live="polite">
-                  <span aria-hidden="true">✓</span>
-                  <span>{submitSuccess}</span>
+                  {submittedReceipt.application_reference && (
+                    <div className="careers-ref-badge" id="careers-application-reference">
+                      <span className="careers-ref-label">Application Reference ID</span>
+                      <strong className="careers-ref-value">
+                        {submittedReceipt.application_reference}
+                      </strong>
+                    </div>
+                  )}
+
+                  <div className="careers-confirmation-summary">
+                    <div>
+                      <span className="careers-summary-k">Position / Inquiry</span>
+                      <strong className="careers-summary-v">
+                        {submittedReceipt.inquiry?.job_title || 'General Career Inquiry'}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="careers-summary-k">Applicant</span>
+                      <strong className="careers-summary-v">
+                        {submittedReceipt.inquiry?.full_name || submittedReceipt.snapshot?.fullName}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="careers-summary-k">Email</span>
+                      <strong className="careers-summary-v">
+                        {submittedReceipt.inquiry?.email || submittedReceipt.snapshot?.email}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="careers-summary-k">Aadhaar (Masked)</span>
+                      <strong className="careers-summary-v" style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' }}>
+                        {submittedReceipt.inquiry?.aadhaar_masked || 'Verified'}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="careers-confirmation-files">
+                    <span className="careers-attached-pill">📷 Photograph Attached</span>
+                    <span className="careers-attached-pill">🪪 ID Card Attached</span>
+                    <span className="careers-attached-pill">📄 Resume / CV Attached</span>
+                    {submittedReceipt.isEdited && (
+                      <span className="careers-attached-pill careers-attached-pill--edited">
+                        ✎ Updated in Place
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="careers-confirmation-actions">
+                    <button
+                      type="button"
+                      id="careers-edit-response-btn"
+                      className="careers-btn-primary"
+                      onClick={handleStartEditResponse}
+                    >
+                      ✎ Edit your response
+                    </button>
+                    <button
+                      type="button"
+                      id="careers-submit-another-btn"
+                      className="careers-btn-secondary"
+                      onClick={handleSubmitAnotherResponse}
+                    >
+                      Submit another response
+                    </button>
+                  </div>
                 </div>
-              )}
+              ) : (
+                <>
+                  <h2 id="career-form-heading" className="careers-form-title">
+                    {isEditingResponse
+                      ? 'Edit Your Application Response'
+                      : 'Career Application & General Inquiry'}
+                  </h2>
+                  <p className="careers-form-subtitle">
+                    Applying or enquiring for: <strong>{selectedRoleLabel}</strong> · All fields below are required.
+                  </p>
 
-              {submitError && (
-                <div className="careers-alert careers-alert--error" role="alert" aria-live="assertive">
-                  <span aria-hidden="true">⚠</span>
-                  <span>{submitError}</span>
-                </div>
-              )}
+                  {isEditingResponse && submittedReceipt && (
+                    <div className="careers-edit-banner" role="status">
+                      <div>
+                        <strong>
+                          Editing {submittedReceipt.application_reference || 'Submitted Application'}
+                        </strong>
+                        <p>
+                          Your previously uploaded Photograph, ID Document, and Resume remain attached
+                          unless you click Change to replace them.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="careers-btn-secondary"
+                        onClick={handleCancelEditResponse}
+                      >
+                        Cancel Edit
+                      </button>
+                    </div>
+                  )}
 
-              <form
-                onSubmit={handleSubmit}
-                method="POST"
-                action="/api/careers/inquiries"
-                aria-labelledby="career-form-heading"
-                noValidate
-              >
+                  {submitError && (
+                    <div className="careers-alert careers-alert--error" role="alert" aria-live="assertive">
+                      <span aria-hidden="true">⚠</span>
+                      <span>{submitError}</span>
+                    </div>
+                  )}
+
+                  <form
+                    onSubmit={handleSubmit}
+                    method="POST"
+                    action="/api/careers/applications"
+                    aria-labelledby="career-form-heading"
+                    noValidate
+                  >
                 <div className="careers-field">
-                  <label htmlFor="career-role">Select Role</label>
+                  <label htmlFor="career-role">
+                    Select Role <span className="careers-req-star" aria-hidden="true">*</span>
+                  </label>
                   <select
                     id="career-role"
                     name="job_id"
@@ -925,21 +1198,36 @@ export default function Careers() {
                 </div>
 
                 <div className="careers-field">
-                  <label htmlFor="career-linkedin">LinkedIn or Portfolio URL (Optional)</label>
+                  <label htmlFor="career-linkedin">
+                    LinkedIn or Portfolio URL <span className="careers-req-star" aria-hidden="true">*</span>
+                  </label>
                   <input
+                    ref={linkedinInputRef}
                     id="career-linkedin"
                     name="linkedin_or_portfolio_url"
                     type="url"
                     className="careers-input"
                     value={linkedinUrl}
-                    onChange={(e) => setLinkedinUrl(e.target.value)}
+                    onChange={(e) => {
+                      setLinkedinUrl(e.target.value);
+                      clearFieldError('linkedin_or_portfolio_url');
+                    }}
+                    onBlur={(e) => handleFieldBlur('linkedin_or_portfolio_url', e.target.value)}
                     autoComplete="url"
                     autoCorrect="off"
                     autoCapitalize="none"
                     spellCheck={false}
                     enterKeyHint="next"
                     placeholder="https://www.linkedin.com/in/your-profile"
+                    required
+                    aria-invalid={fieldErrors.linkedin_or_portfolio_url ? 'true' : 'false'}
+                    aria-describedby={fieldErrors.linkedin_or_portfolio_url ? 'err-linkedin' : undefined}
                   />
+                  {fieldErrors.linkedin_or_portfolio_url && (
+                    <span id="err-linkedin" className="careers-field-error">
+                      {fieldErrors.linkedin_or_portfolio_url}
+                    </span>
+                  )}
                 </div>
 
                 <div className="careers-field">
@@ -952,11 +1240,20 @@ export default function Careers() {
                     }`}
                   >
                     <div className="careers-photo-upload-inner">
-                      <div className="careers-photo-preview-frame" aria-hidden={!candidatePhotoPreviewUrl}>
+                      <div
+                        className="careers-photo-preview-frame"
+                        aria-hidden={!candidatePhotoPreviewUrl && !(isEditingResponse && existingFiles.photo?.url)}
+                      >
                         {candidatePhotoPreviewUrl ? (
                           <img
                             src={candidatePhotoPreviewUrl}
                             alt="Selected candidate photograph preview"
+                            className="careers-photo-preview-img"
+                          />
+                        ) : isEditingResponse && existingFiles.photo?.url ? (
+                          <img
+                            src={resolveAssetUrl(existingFiles.photo.url)}
+                            alt="Previously uploaded candidate photograph"
                             className="careers-photo-preview-img"
                           />
                         ) : (
@@ -982,10 +1279,12 @@ export default function Careers() {
                         <label htmlFor="career-photo" className="careers-upload-label">
                           <span aria-hidden="true">📷</span>
                           <span>
-                            {candidatePhotoFile ? 'Change Photograph' : 'Upload Candidate Photo (JPG / PNG / WEBP)'}
+                            {candidatePhotoFile || (isEditingResponse && existingFiles.photo?.url)
+                              ? 'Change Photograph'
+                              : 'Upload Candidate Photo (JPG / PNG / WEBP)'}
                           </span>
                         </label>
-                        {candidatePhotoFile && (
+                        {candidatePhotoFile ? (
                           <div className="careers-upload-file-meta">
                             <span className="careers-upload-filename" title={candidatePhotoFile.name}>
                               {candidatePhotoFile.name}
@@ -996,10 +1295,17 @@ export default function Careers() {
                               className="careers-upload-clear"
                               onClick={handleClearCandidatePhoto}
                             >
-                              Remove
+                              {isEditingResponse && existingFiles.photo?.url ? 'Revert' : 'Remove'}
                             </button>
                           </div>
-                        )}
+                        ) : isEditingResponse && existingFiles.photo?.url ? (
+                          <div className="careers-upload-file-meta">
+                            <span className="careers-attached-pill">✓ Uploaded</span>
+                            <span className="careers-upload-filename" title={existingFiles.photo.filename}>
+                              {existingFiles.photo.filename}
+                            </span>
+                          </div>
+                        ) : null}
                       </div>
                     </div>
                   </div>
@@ -1016,15 +1322,17 @@ export default function Careers() {
 
                 <fieldset className="careers-kyc-fieldset">
                   <legend className="careers-kyc-legend">
-                    Government ID / Aadhaar Verification (Optional)
+                    Government ID / Aadhaar Verification
                   </legend>
                   <p className="careers-kyc-intro">
-                    Optional identity verification for recruitment screening. Your Aadhaar number is
+                    Mandatory identity verification for recruitment screening. Your Aadhaar number is
                     encrypted at rest and displayed masked (<code>XXXX-XXXX-1234</code>) by default.
                   </p>
 
                   <div className="careers-field">
-                    <label htmlFor="career-aadhaar-number">Aadhaar Number (12 Digits · Optional)</label>
+                    <label htmlFor="career-aadhaar-number">
+                      Aadhaar Number (12 Digits) <span className="careers-req-star" aria-hidden="true">*</span>
+                    </label>
                     <input
                       ref={aadhaarInputRef}
                       id="career-aadhaar-number"
@@ -1045,6 +1353,7 @@ export default function Careers() {
                       }}
                       onBlur={(e) => handleFieldBlur('aadhaar_number', e.target.value)}
                       placeholder="XXXX XXXX XXXX"
+                      required
                       aria-invalid={fieldErrors.aadhaar_number ? 'true' : 'false'}
                       aria-describedby={fieldErrors.aadhaar_number ? 'err-aadhaar' : 'hint-aadhaar'}
                     />
@@ -1054,14 +1363,20 @@ export default function Careers() {
                       </span>
                     ) : (
                       <span id="hint-aadhaar" className="careers-field-hint">
-                        Enter 12 numeric digits (auto-formatted as XXXX XXXX XXXX). Stored encrypted; only the last 4 digits are displayed by default.
+                        Required · Enter 12 numeric digits (auto-formatted as XXXX XXXX XXXX). Stored encrypted; only the last 4 digits are displayed by default.
                       </span>
                     )}
                   </div>
 
                   <div className="careers-field" style={{ marginBlockEnd: 0 }}>
-                    <label htmlFor="career-aadhaar-card">Aadhaar / ID Card Document Upload (Optional)</label>
-                    <div className="careers-upload-box">
+                    <label htmlFor="career-aadhaar-card">
+                      Aadhaar / ID Card Document Upload <span className="careers-req-star" aria-hidden="true">*</span>
+                    </label>
+                    <div
+                      className={`careers-upload-box${
+                        fieldErrors.aadhaar_card ? ' careers-upload-box--error' : ''
+                      }`}
+                    >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                         <input
                           ref={aadhaarCardInputRef}
@@ -1071,15 +1386,19 @@ export default function Careers() {
                           accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
                           className="careers-visually-hidden"
                           onChange={handleAadhaarCardChange}
+                          aria-required="true"
+                          aria-invalid={fieldErrors.aadhaar_card ? 'true' : 'false'}
                           aria-describedby={fieldErrors.aadhaar_card ? 'err-aadhaar-card' : 'hint-aadhaar-card'}
                         />
                         <label htmlFor="career-aadhaar-card" className="careers-upload-label">
                           <span aria-hidden="true">🪪</span>
                           <span>
-                            {aadhaarCardFile ? 'Change ID Document' : 'Upload Masked Aadhaar / ID Card (JPG / PNG / PDF)'}
+                            {aadhaarCardFile || (isEditingResponse && existingFiles.aadhaarCard?.url)
+                              ? 'Change ID Document'
+                              : 'Upload Masked Aadhaar / ID Card (JPG / PNG / PDF)'}
                           </span>
                         </label>
-                        {aadhaarCardFile && (
+                        {aadhaarCardFile ? (
                           <div className="careers-upload-file-meta">
                             <span className="careers-upload-filename" title={aadhaarCardFile.name}>
                               {aadhaarCardFile.name}
@@ -1090,10 +1409,17 @@ export default function Careers() {
                               className="careers-upload-clear"
                               onClick={handleClearAadhaarCard}
                             >
-                              Remove
+                              {isEditingResponse && existingFiles.aadhaarCard?.url ? 'Revert' : 'Remove'}
                             </button>
                           </div>
-                        )}
+                        ) : isEditingResponse && existingFiles.aadhaarCard?.url ? (
+                          <div className="careers-upload-file-meta">
+                            <span className="careers-attached-pill">✓ Uploaded</span>
+                            <span className="careers-upload-filename" title={existingFiles.aadhaarCard.filename}>
+                              {existingFiles.aadhaarCard.filename}
+                            </span>
+                          </div>
+                        ) : null}
                       </div>
                     </div>
                     {fieldErrors.aadhaar_card ? (
@@ -1102,15 +1428,21 @@ export default function Careers() {
                       </span>
                     ) : (
                       <span id="hint-aadhaar-card" className="careers-field-hint">
-                        Recommended: Upload a <strong>Masked Aadhaar</strong> copy (downloaded from myAadhaar / UIDAI with the first 8 digits masked). Accepts JPG, JPEG, PNG, or PDF (max 5 MB).
+                        Required · Recommended: Upload a <strong>Masked Aadhaar</strong> copy (downloaded from myAadhaar / UIDAI with the first 8 digits masked). Accepts JPG, JPEG, PNG, or PDF (max 5 MB).
                       </span>
                     )}
                   </div>
                 </fieldset>
 
                 <div className="careers-field">
-                  <label htmlFor="career-resume">Resume / CV Upload (Optional)</label>
-                  <div className="careers-upload-box">
+                  <label htmlFor="career-resume">
+                    Resume / CV Upload <span className="careers-req-star" aria-hidden="true">*</span>
+                  </label>
+                  <div
+                    className={`careers-upload-box${
+                      fieldErrors.resume ? ' careers-upload-box--error' : ''
+                    }`}
+                  >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                       <input
                         ref={resumeInputRef}
@@ -1120,13 +1452,19 @@ export default function Careers() {
                         accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                         className="careers-visually-hidden"
                         onChange={handleResumeChange}
-                        aria-describedby="hint-resume"
+                        aria-required="true"
+                        aria-invalid={fieldErrors.resume ? 'true' : 'false'}
+                        aria-describedby={fieldErrors.resume ? 'err-resume' : 'hint-resume'}
                       />
                       <label htmlFor="career-resume" className="careers-upload-label">
                         <span aria-hidden="true">📎</span>
-                        <span>{resumeFile ? 'Change Resume File' : 'Attach Resume (PDF / DOC / DOCX)'}</span>
+                        <span>
+                          {resumeFile || (isEditingResponse && existingFiles.resume?.url)
+                            ? 'Change Resume File'
+                            : 'Upload Resume / CV (PDF / DOC / DOCX)'}
+                        </span>
                       </label>
-                      {resumeFile && (
+                      {resumeFile ? (
                         <div className="careers-upload-file-meta">
                           <span className="careers-upload-filename" title={resumeFile.name}>
                             {resumeFile.name}
@@ -1137,24 +1475,33 @@ export default function Careers() {
                             className="careers-upload-clear"
                             onClick={handleClearResume}
                           >
-                            Remove
+                            {isEditingResponse && existingFiles.resume?.url ? 'Revert' : 'Remove'}
                           </button>
                         </div>
-                      )}
+                      ) : isEditingResponse && existingFiles.resume?.url ? (
+                        <div className="careers-upload-file-meta">
+                          <span className="careers-attached-pill">✓ Uploaded</span>
+                          <span className="careers-upload-filename" title={existingFiles.resume.filename}>
+                            {existingFiles.resume.filename}
+                          </span>
+                        </div>
+                      ) : null}
                     </div>
                   </div>
                   {fieldErrors.resume ? (
-                    <span className="careers-field-error">{fieldErrors.resume}</span>
+                    <span id="err-resume" className="careers-field-error">
+                      {fieldErrors.resume}
+                    </span>
                   ) : (
                     <span id="hint-resume" className="careers-field-hint">
-                      Optional (max 10 MB). Leave blank if you only wish to enquire about the role first.
+                      Required · Upload your latest Resume or CV in PDF, DOC, or DOCX format (max 10 MB).
                     </span>
                   )}
                 </div>
 
                 <div className="careers-field">
                   <label htmlFor="career-message">
-                    Message / Questions about the Job{' '}
+                    Cover Note / Brief Introduction{' '}
                     <span className="careers-req-star" aria-hidden="true">*</span>
                   </label>
                   <textarea
@@ -1219,7 +1566,7 @@ export default function Careers() {
 
                 <div className="careers-submit-row">
                   <p className="careers-submit-note">
-                    Fields marked with <span className="careers-req-star">*</span> are required.
+                    All fields marked with <span className="careers-req-star">*</span> are strictly required.
                   </p>
                   <button
                     type="submit"
@@ -1227,10 +1574,18 @@ export default function Careers() {
                     disabled={submitting}
                     id="careers-submit-btn"
                   >
-                    {submitting ? 'Submitting Inquiry...' : 'Submit Application / Inquiry →'}
+                    {submitting
+                      ? isEditingResponse
+                        ? 'Saving Updated Response...'
+                        : 'Submitting Application...'
+                      : isEditingResponse
+                        ? 'Save Updated Response →'
+                        : 'Submit Application →'}
                   </button>
                 </div>
               </form>
+                </>
+              )}
             </div>
           </div>
         </div>

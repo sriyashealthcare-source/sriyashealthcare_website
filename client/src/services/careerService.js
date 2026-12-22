@@ -14,9 +14,18 @@ export const careerService = {
 
   async submitCareerInquiry(formData) {
     const isFormData = typeof FormData !== 'undefined' && formData instanceof FormData;
-    const { data } = await api.post('/careers/inquiries', formData, {
+    const { data } = await api.post('/careers/applications', formData, {
       headers: isFormData ? { 'Content-Type': 'multipart/form-data' } : undefined
     });
+    return data;
+  },
+
+  async updateCareerApplication(id, formData, editToken) {
+    const isFormData = typeof FormData !== 'undefined' && formData instanceof FormData;
+    const headers = {};
+    if (isFormData) headers['Content-Type'] = 'multipart/form-data';
+    if (editToken) headers['x-edit-token'] = editToken;
+    const { data } = await api.put(`/careers/applications/${id}`, formData, { headers });
     return data;
   },
 

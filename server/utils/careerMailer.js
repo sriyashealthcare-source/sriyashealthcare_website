@@ -35,6 +35,7 @@ function buildCareerEmailPayload(inquiry, adminEmail) {
     'New Career Application / Role Inquiry — Sriyas Healthcare Pvt. Ltd.',
     '----------------------------------------------------------------',
     `Role / Position: ${roleLabel}`,
+    inquiry.application_reference ? `Application Reference: ${inquiry.application_reference}` : null,
     `Candidate Name: ${inquiry.full_name}`,
     `Email: ${inquiry.email}`,
     `Phone / WhatsApp: ${inquiry.phone}`,
@@ -62,6 +63,7 @@ function buildCareerEmailPayload(inquiry, adminEmail) {
       <div style="padding: 22px 24px; background: #ffffff;">
         <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
           <tr><td style="padding: 6px 0; color: #6b7280; width: 165px;">Candidate Name</td><td style="padding: 6px 0; font-weight: 600;">${escapeHtml(inquiry.full_name)}</td></tr>
+          ${inquiry.application_reference ? `<tr><td style="padding: 6px 0; color: #6b7280;">Application Ref</td><td style="padding: 6px 0; font-weight: 600;">${escapeHtml(inquiry.application_reference)}</td></tr>` : ''}
           <tr><td style="padding: 6px 0; color: #6b7280;">Email</td><td style="padding: 6px 0;"><a href="mailto:${escapeHtml(inquiry.email)}">${escapeHtml(inquiry.email)}</a></td></tr>
           <tr><td style="padding: 6px 0; color: #6b7280;">Phone / WhatsApp</td><td style="padding: 6px 0;">${escapeHtml(inquiry.phone)}</td></tr>
           <tr><td style="padding: 6px 0; color: #6b7280;">City &amp; Country</td><td style="padding: 6px 0;">${escapeHtml(inquiry.country_city)}</td></tr>
