@@ -1,8 +1,10 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { protectAdmin } = require('../middleware/authMiddleware');
+const { protectCustomer, optionalCustomerAuth } = require('../middleware/customerAuthMiddleware');
 const {
   submitProductOrder,
+  getMyOrders,
   getAdminOrdersSummary,
   getAdminOrders,
   getAdminOrderById,
@@ -24,8 +26,11 @@ const orderSubmitLimiter = rateLimit({
   }
 });
 
-// Public route: submit institutional order request (no pricing)
-publicOrderRouter.post('/', orderSubmitLimiter, submitProductOrder);
+// Public / Customer-linked route: submit institutional order request (no pricing)
+publicOrderRouter.post('/', orderSubmitLimiter, optionalCustomerAuth, submitProductOrder);
+
+// Signed-in Buyer Order History & Live Tracker (MUST precede /:id)
+publicOrderRouter.get('/my-orders', protectCustomer, getMyOrders);
 
 // Admin-protected routes directly on /api/orders (matching REST convention)
 publicOrderRouter.get('/summary', protectAdmin, getAdminOrdersSummary);

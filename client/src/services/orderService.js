@@ -1,9 +1,20 @@
 import api from './api';
+import { getCustomerAuthHeaders } from './customerAuthService';
 
 export const orderService = {
-  // Public institutional order submission (no pricing)
+  // Public / signed-in buyer institutional order submission (no pricing)
   async submitOrder(payload) {
-    const res = await api.post('/orders', payload);
+    const res = await api.post('/orders', payload, {
+      headers: getCustomerAuthHeaders()
+    });
+    return res.data;
+  },
+
+  // Signed-in buyer order history & live tracker
+  async getMyOrders() {
+    const res = await api.get('/orders/my-orders', {
+      headers: getCustomerAuthHeaders()
+    });
     return res.data;
   },
 

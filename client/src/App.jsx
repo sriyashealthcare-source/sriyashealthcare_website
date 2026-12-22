@@ -14,6 +14,7 @@ import PartnerCategoryOrProductDispatcher from './pages/customer/PartnerCategory
 import ProductDetails from './pages/customer/ProductDetails';
 import Careers from './pages/customer/Careers';
 import Contact from './pages/customer/Contact';
+import MyOrders from './pages/customer/MyOrders';
 
 // Admin Pages
 import AdminLogin from './pages/admin/AdminLogin';
@@ -70,6 +71,7 @@ export default function App() {
             <Route path="/product/:slug" element={<ProductDetails />} />
             <Route path="/careers" element={<Careers />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/my-orders" element={<MyOrders />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
 

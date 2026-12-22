@@ -4,20 +4,18 @@ import { resolveAssetUrl } from '../../utils/session';
 import '../../styles/cart.css';
 
 const ORDER_STATUSES = [
-  'New Order',
-  'Under Review',
-  'Confirmed / Processing',
+  'Order Received',
+  'Processing & Batch Allocation',
   'Dispatched',
-  'Completed',
+  'Delivered',
   'Cancelled'
 ];
 
 const STATUS_STYLES = {
-  'New Order': { bg: '#fef4e5', color: '#9a5b00', border: '#f0c782' },
-  'Under Review': { bg: '#eef4ff', color: '#1d4ed8', border: '#bfd5ff' },
-  'Confirmed / Processing': { bg: '#f3eefc', color: '#6d28d9', border: '#d8c4fa' },
+  'Order Received': { bg: '#fef4e5', color: '#9a5b00', border: '#f0c782' },
+  'Processing & Batch Allocation': { bg: '#f3eefc', color: '#6d28d9', border: '#d8c4fa' },
   Dispatched: { bg: '#e6f7f5', color: '#0f766e', border: '#99e2d8' },
-  Completed: { bg: '#e8f5ee', color: '#1b7a43', border: '#a3dcb9' },
+  Delivered: { bg: '#e8f5ee', color: '#1b7a43', border: '#a3dcb9' },
   Cancelled: { bg: '#fdecea', color: '#b03a2e', border: '#f2b8b5' }
 };
 
@@ -318,11 +316,10 @@ export default function AdminOrdersManagement() {
   const [orders, setOrders] = useState([]);
   const [statusCounts, setStatusCounts] = useState({
     All: 0,
-    'New Order': 0,
-    'Under Review': 0,
-    'Confirmed / Processing': 0,
+    'Order Received': 0,
+    'Processing & Batch Allocation': 0,
     Dispatched: 0,
-    Completed: 0,
+    Delivered: 0,
     Cancelled: 0
   });
   const [statusFilter, setStatusFilter] = useState('All');
@@ -333,7 +330,8 @@ export default function AdminOrdersManagement() {
 
   // Selected Order Processing Modal state
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const [editStatus, setEditStatus] = useState('New Order');
+  const [editStatus, setEditStatus] = useState('Order Received');
+  const [editTrackingNotes, setEditTrackingNotes] = useState('');
   const [editNotes, setEditNotes] = useState('');
   const [savingOrder, setSavingOrder] = useState(false);
   const [copiedField, setCopiedField] = useState('');
@@ -431,7 +429,8 @@ export default function AdminOrdersManagement() {
 
   const openOrderModal = (order) => {
     setSelectedOrder(order);
-    setEditStatus(order.status || 'New Order');
+    setEditStatus(order.status || 'Order Received');
+    setEditTrackingNotes(order.tracking_notes || '');
     setEditNotes(order.admin_notes || '');
   };
 
@@ -445,6 +444,7 @@ export default function AdminOrdersManagement() {
       setSavingOrder(true);
       const res = await orderService.updateAdminOrder(selectedOrder.id, {
         status: editStatus,
+        tracking_notes: editTrackingNotes,
         admin_notes: editNotes
       });
       if (res?.success && res.order) {
@@ -543,30 +543,30 @@ export default function AdminOrdersManagement() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(195px, 1fr))', gap: '14px', marginBottom: '22px' }}>
         <div className="admin-card" style={{ padding: '18px 20px', borderRadius: '14px', background: '#fff', border: '1px solid rgba(197,160,89,0.28)' }}>
           <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#8a6a1f' }}>
-            New Order Requests
+            Order Received
           </div>
           <div style={{ fontSize: '2rem', fontWeight: 700, color: '#9a5b00', marginTop: '6px' }}>
-            {statusCounts['New Order'] || 0}
+            {statusCounts['Order Received'] || 0}
           </div>
           <div style={{ fontSize: '0.76rem', color: '#6b6862' }}>Awaiting initial review</div>
         </div>
 
         <div className="admin-card" style={{ padding: '18px 20px', borderRadius: '14px', background: '#fff', border: '1px solid rgba(197,160,89,0.28)' }}>
           <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#8a6a1f' }}>
-            In Review / Processing
+            Processing &amp; Batch Allocation
           </div>
           <div style={{ fontSize: '2rem', fontWeight: 700, color: '#6d28d9', marginTop: '6px' }}>
-            {(statusCounts['Under Review'] || 0) + (statusCounts['Confirmed / Processing'] || 0)}
+            {statusCounts['Processing & Batch Allocation'] || 0}
           </div>
           <div style={{ fontSize: '0.76rem', color: '#6b6862' }}>Active fulfillment queue</div>
         </div>
 
         <div className="admin-card" style={{ padding: '18px 20px', borderRadius: '14px', background: '#fff', border: '1px solid rgba(197,160,89,0.28)' }}>
           <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#8a6a1f' }}>
-            Dispatched &amp; Completed
+            Dispatched &amp; Delivered
           </div>
           <div style={{ fontSize: '2rem', fontWeight: 700, color: '#1b7a43', marginTop: '6px' }}>
-            {(statusCounts.Dispatched || 0) + (statusCounts.Completed || 0)}
+            {(statusCounts.Dispatched || 0) + (statusCounts.Delivered || 0)}
           </div>
           <div style={{ fontSize: '0.76rem', color: '#6b6862' }}>Shipped or delivered</div>
         </div>
@@ -667,7 +667,7 @@ export default function AdminOrdersManagement() {
               </thead>
               <tbody>
                 {orders.map((ord) => {
-                  const stStyle = STATUS_STYLES[ord.status] || STATUS_STYLES['New Order'];
+                  const stStyle = STATUS_STYLES[ord.status] || STATUS_STYLES['Order Received'];
                   return (
                     <tr
                       key={ord.id}
@@ -995,8 +995,22 @@ export default function AdminOrdersManagement() {
                   </div>
 
                   <div>
+                    <label htmlFor="admin-order-tracking-notes-input" style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: '5px' }}>
+                      Buyer Tracking / Dispatch Note <span style={{ color: '#0f766e', fontWeight: 500 }}>(Visible on Customer /my-orders Tracker)</span>
+                    </label>
+                    <textarea
+                      id="admin-order-tracking-notes-input"
+                      rows={2}
+                      className="cart-textarea"
+                      placeholder="e.g., Dispatched via BlueDart AWB #12345678 · Estimated delivery: Tomorrow 2 PM · Batch #LOT2026A"
+                      value={editTrackingNotes}
+                      onChange={(e) => setEditTrackingNotes(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
                     <label htmlFor="admin-order-notes-input" style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, marginBottom: '5px' }}>
-                      Internal Admin Notes (Dispatch Docket, Courier, Batch Info, Follow-Up)
+                      Internal Admin Notes (Private to Sriyas Staff)
                     </label>
                     <textarea
                       id="admin-order-notes-input"

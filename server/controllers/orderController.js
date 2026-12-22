@@ -1,9 +1,13 @@
 const crypto = require('crypto');
 const ProductOrder = require('../models/ProductOrder');
-const { VALID_ORDER_STATUSES } = require('../models/ProductOrder');
+const {
+  VALID_ORDER_STATUSES,
+  CANONICAL_ORDER_STATUSES,
+  normalizeOrderStatus
+} = require('../models/ProductOrder');
 const { sendOrderNotifications, resolveOrderAdminEmail } = require('../utils/orderMailer');
 
-function serializeOrder(order) {
+function serializeOrder(order, options = {}) {
   if (!order) return null;
   const plain = typeof order.toObject === 'function' ? order.toObject() : order;
   const customer = plain.customer || {};
@@ -21,15 +25,19 @@ function serializeOrder(order) {
 
   const totalItemsCount = items.length;
   const totalUnitsCount = items.reduce((sum, it) => sum + it.quantity, 0);
+  const normalizedStatus = normalizeOrderStatus(plain.status);
+  const customerEmail = String(plain.customer_email || customer.email || '').trim().toLowerCase();
 
-  return {
+  const result = {
     id: String(plain._id || plain.id),
     _id: String(plain._id || plain.id),
     order_reference: plain.order_reference || '',
+    customer_id: plain.customer_id ? String(plain.customer_id._id || plain.customer_id) : null,
+    customer_email: customerEmail,
     customer: {
       full_name: customer.full_name || '',
       organization_name: customer.organization_name || '',
-      email: customer.email || '',
+      email: customer.email || customerEmail,
       phone: customer.phone || '',
       address_city: customer.address_city || '',
       notes: customer.notes || ''
@@ -37,13 +45,19 @@ function serializeOrder(order) {
     items,
     total_items_count: plain.total_items_count || totalItemsCount,
     total_units_count: plain.total_units_count || totalUnitsCount,
-    status: VALID_ORDER_STATUSES.includes(plain.status) ? plain.status : 'New Order',
-    admin_notes: plain.admin_notes || '',
+    status: normalizedStatus,
+    tracking_notes: plain.tracking_notes || '',
     email_notification_sent: Boolean(plain.email_notification_sent),
     customer_confirmation_sent: Boolean(plain.customer_confirmation_sent),
     created_at: plain.created_at || plain.createdAt || new Date().toISOString(),
     updated_at: plain.updated_at || plain.updatedAt || plain.created_at || new Date().toISOString()
   };
+
+  if (!options.customerView) {
+    result.admin_notes = plain.admin_notes || '';
+  }
+
+  return result;
 }
 
 async function generateUniqueOrderReference() {
@@ -68,9 +82,10 @@ const submitProductOrder = async (req, res, next) => {
     const body = req.body || {};
     const rawCustomer = body.customer || body;
 
-    const fullName = String(rawCustomer.full_name || '').trim().slice(0, 120);
+    const fullName = String(rawCustomer.full_name || req.customer?.name || '').trim().slice(0, 120);
     const organizationName = String(rawCustomer.organization_name || '').trim().slice(0, 180);
-    const email = String(rawCustomer.email || '').trim().toLowerCase().slice(0, 160);
+    // If signed in with Google, strictly bind order to verified Google email
+    const email = String(req.customer?.email || rawCustomer.email || '').trim().toLowerCase().slice(0, 160);
     const phone = String(rawCustomer.phone || '').trim().slice(0, 50);
     const addressCity = String(rawCustomer.address_city || '').trim().slice(0, 320);
     const notes = String(rawCustomer.notes || '').trim().slice(0, 2000);
@@ -125,6 +140,8 @@ const submitProductOrder = async (req, res, next) => {
     const now = new Date();
     const created = await ProductOrder.create({
       order_reference: orderReference,
+      customer_id: req.customer?.id || null,
+      customer_email: email,
       customer: {
         full_name: fullName,
         organization_name: organizationName,
@@ -136,7 +153,8 @@ const submitProductOrder = async (req, res, next) => {
       items: sanitizedItems,
       total_items_count: totalItemsCount,
       total_units_count: totalUnitsCount,
-      status: 'New Order',
+      status: 'Order Received',
+      tracking_notes: '',
       admin_notes: '',
       created_at: now,
       updated_at: now
@@ -173,6 +191,40 @@ const submitProductOrder = async (req, res, next) => {
 };
 
 // ═══════════════════════════════════════════════════════════
+// CUSTOMER ENDPOINT — Signed-In Buyer Order History & Live Tracker
+// ═══════════════════════════════════════════════════════════
+
+// GET /api/orders/my-orders (Protected by protectCustomer)
+const getMyOrders = async (req, res, next) => {
+  try {
+    const customerEmail = String(req.customer?.email || '').trim().toLowerCase();
+    if (!customerEmail) {
+      return res.status(401).json({ success: false, message: 'Please sign in with Google to view your orders.' });
+    }
+
+    const docs = await ProductOrder.find({
+      $or: [
+        { customer_email: customerEmail },
+        { 'customer.email': customerEmail }
+      ]
+    })
+      .sort({ created_at: -1 })
+      .lean();
+
+    const orders = docs.map((doc) => serializeOrder(doc, { customerView: true }));
+
+    res.status(200).json({
+      success: true,
+      customer: req.customer,
+      total: orders.length,
+      orders
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ═══════════════════════════════════════════════════════════
 // ADMIN ENDPOINTS — Order Processing & Management
 // ═══════════════════════════════════════════════════════════
 
@@ -180,7 +232,9 @@ const submitProductOrder = async (req, res, next) => {
 const getAdminOrdersSummary = async (req, res, next) => {
   try {
     const allOrders = await ProductOrder.find({}).lean();
-    const newOrdersCount = allOrders.filter((o) => (o.status || 'New Order') === 'New Order').length;
+    const newOrdersCount = allOrders.filter(
+      (o) => normalizeOrderStatus(o.status) === 'Order Received'
+    ).length;
     res.status(200).json({
       success: true,
       totalOrders: allOrders.length,
@@ -198,15 +252,14 @@ const getAdminOrders = async (req, res, next) => {
     const searchQuery = String(req.query.q || '').trim().toLowerCase();
 
     const allDocs = await ProductOrder.find({}).sort({ created_at: -1 }).lean();
-    const allSerialized = allDocs.map(serializeOrder);
+    const allSerialized = allDocs.map((doc) => serializeOrder(doc));
 
     const statusCounts = {
       All: allSerialized.length,
-      'New Order': 0,
-      'Under Review': 0,
-      'Confirmed / Processing': 0,
+      'Order Received': 0,
+      'Processing & Batch Allocation': 0,
       Dispatched: 0,
-      Completed: 0,
+      Delivered: 0,
       Cancelled: 0
     };
 
@@ -218,7 +271,8 @@ const getAdminOrders = async (req, res, next) => {
 
     let filtered = allSerialized;
     if (statusFilter && statusFilter !== 'All' && VALID_ORDER_STATUSES.includes(statusFilter)) {
-      filtered = filtered.filter((ord) => ord.status === statusFilter);
+      const normalizedFilter = normalizeOrderStatus(statusFilter);
+      filtered = filtered.filter((ord) => ord.status === normalizedFilter);
     }
 
     if (searchQuery) {
@@ -243,7 +297,7 @@ const getAdminOrders = async (req, res, next) => {
       orders: filtered,
       total: filtered.length,
       statusCounts,
-      newOrdersCount: statusCounts['New Order'],
+      newOrdersCount: statusCounts['Order Received'],
       adminEmail
     });
   } catch (error) {
@@ -285,10 +339,14 @@ const updateAdminOrder = async (req, res, next) => {
       if (!VALID_ORDER_STATUSES.includes(nextStatus)) {
         return res.status(400).json({
           success: false,
-          message: `Invalid order status. Allowed: ${VALID_ORDER_STATUSES.join(', ')}.`
+          message: `Invalid order status. Allowed: ${CANONICAL_ORDER_STATUSES.join(', ')}.`
         });
       }
-      updates.status = nextStatus;
+      updates.status = normalizeOrderStatus(nextStatus);
+    }
+
+    if (body.tracking_notes !== undefined) {
+      updates.tracking_notes = String(body.tracking_notes || '').trim().slice(0, 2000);
     }
 
     if (body.admin_notes !== undefined) {
@@ -329,6 +387,7 @@ const deleteAdminOrder = async (req, res, next) => {
 
 module.exports = {
   submitProductOrder,
+  getMyOrders,
   getAdminOrdersSummary,
   getAdminOrders,
   getAdminOrderById,

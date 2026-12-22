@@ -1,0 +1,706 @@
+/* ==========================================================================
+   Sriyas Healthcare — Buyer Google Sign-In & Order History / Status Tracker
+   Ivory (#FBF9F4), Gold (#C5A059), and Deep Black (#000000) palette
+   ========================================================================== */
+
+.my-orders-page {
+  min-height: 78vh;
+  padding: 112px 0 72px;
+  background: linear-gradient(180deg, #FBF9F4 0%, #F7F3EA 100%);
+}
+
+.my-orders-container {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.my-orders-header {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 36px;
+}
+
+.my-orders-eyebrow {
+  font-family: var(--font-brand, 'Poppins', sans-serif);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8A6A1F;
+  margin-bottom: 10px;
+}
+
+.my-orders-title {
+  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-weight: 700;
+  color: #141815;
+  margin: 0 0 12px;
+  line-height: 1.15;
+}
+
+.my-orders-subtitle {
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: #55524A;
+  margin: 0 0 20px;
+}
+
+/* ── Branded Google Sign-In Control (Gold #C5A059 & Black #000000) ── */
+.sriyas-google-signin-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.sriyas-gis-gold-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #C5A059 0%, #8A6A1F 100%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+}
+
+.sriyas-gis-native-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+}
+
+.sriyas-google-brand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #000000;
+  color: #FFFFFF;
+  border: 1.5px solid #C5A059;
+  font-family: var(--font-brand, 'Poppins', sans-serif);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.sriyas-google-brand-btn:hover {
+  background: #141815;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(197, 160, 89, 0.32);
+}
+
+.sriyas-google-status {
+  font-size: 0.78rem;
+  color: #8A6A1F;
+  font-weight: 600;
+}
+
+.sriyas-google-error {
+  font-size: 0.78rem;
+  color: #B91C1C;
+  background: #FEF2F2;
+  border: 1px solid #FCA5A5;
+  border-radius: 8px;
+  padding: 7px 12px;
+  max-width: 360px;
+  text-align: center;
+  line-height: 1.45;
+}
+
+/* ── Centered Sign-In Card ── */
+.my-orders-signin-card {
+  max-width: 560px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(197, 160, 89, 0.45);
+  border-radius: 20px;
+  padding: 38px 32px;
+  text-align: center;
+  box-shadow: 0 18px 46px rgba(15, 18, 16, 0.06);
+}
+
+.my-orders-signin-badge {
+  display: inline-block;
+  font-family: var(--font-brand, 'Poppins', sans-serif);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #FBF7EE;
+  border: 1px solid rgba(197, 160, 89, 0.48);
+  color: #8A6A1F;
+  margin-bottom: 14px;
+}
+
+.my-orders-signin-card h2 {
+  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: #141815;
+  margin: 0 0 10px;
+}
+
+.my-orders-signin-card p {
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: #55524A;
+  margin: 0 0 24px;
+}
+
+.my-orders-signin-cta-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.my-orders-signin-footnote {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #6B6862;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #FBF9F4;
+  border: 1px solid rgba(197, 160, 89, 0.25);
+}
+
+.my-orders-browse-link {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #8A6A1F;
+  text-decoration: none;
+}
+
+.my-orders-browse-link:hover {
+  text-decoration: underline;
+}
+
+/* ── Signed-in Buyer Profile Bar ── */
+.my-orders-profile-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: #FFFFFF;
+  border: 1px solid rgba(197, 160, 89, 0.42);
+  border-radius: 16px;
+  padding: 18px 22px;
+  margin-bottom: 24px;
+  box-shadow: 0 10px 28px rgba(15, 18, 16, 0.045);
+}
+
+.my-orders-profile-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.my-orders-avatar,
+.my-orders-avatar-fallback {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid #C5A059;
+  flex-shrink: 0;
+}
+
+.my-orders-avatar {
+  object-fit: cover;
+  display: block;
+}
+
+.my-orders-avatar-fallback {
+  background: #141815;
+  color: #FBF9F4;
+  font-weight: 700;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.my-orders-profile-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 1rem;
+  color: #141815;
+}
+
+.my-orders-verified-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ECFDF5;
+  border: 1px solid #6EE7B7;
+  color: #065F46;
+}
+
+.my-orders-profile-email {
+  font-size: 0.84rem;
+  color: #5E5A52;
+  margin-top: 2px;
+}
+
+.my-orders-profile-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.my-orders-btn-outline,
+.my-orders-btn-gold,
+.my-orders-btn-signout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-family: var(--font-brand, 'Poppins', sans-serif);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.my-orders-btn-outline {
+  background: #FBF9F4;
+  border: 1px solid rgba(197, 160, 89, 0.55);
+  color: #7C5C19;
+}
+
+.my-orders-btn-outline:hover {
+  background: #F5EBD5;
+}
+
+.my-orders-btn-gold {
+  background: linear-gradient(135deg, #C5A059 0%, #9A7424 100%);
+  border: 1px solid #9A7424;
+  color: #FFFFFF;
+}
+
+.my-orders-btn-gold:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(154, 116, 36, 0.3);
+}
+
+.my-orders-btn-signout {
+  background: #FFFFFF;
+  border: 1px solid #E5D9C3;
+  color: #4A463F;
+}
+
+.my-orders-btn-signout:hover {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #B91C1C;
+}
+
+.my-orders-alert-error {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #FEF2F2;
+  border: 1px solid #FCA5A5;
+  color: #991B1B;
+  font-size: 0.88rem;
+  margin-bottom: 18px;
+}
+
+.my-orders-state-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(197, 160, 89, 0.35);
+  border-radius: 18px;
+  padding: 46px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.my-orders-state-card h2 {
+  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: 1.65rem;
+  margin: 0;
+  color: #141815;
+}
+
+.my-orders-state-card p {
+  max-width: 520px;
+  margin: 0;
+  color: #5E5A52;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.my-orders-empty-icon {
+  font-size: 2.4rem;
+}
+
+/* ── Order Cards & 4-Step Progress Tracker ── */
+.my-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.my-order-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(197, 160, 89, 0.38);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 12px 32px rgba(15, 18, 16, 0.05);
+}
+
+.my-order-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(197, 160, 89, 0.22);
+  margin-bottom: 20px;
+}
+
+.my-order-ref-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.my-order-ref-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 8px;
+  background: #141815;
+  color: #FBF9F4;
+  border: 1px solid #C5A059;
+  letter-spacing: 0.04em;
+}
+
+.my-order-status-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  border: 1px solid #F59E0B;
+  color: #92400E;
+}
+
+.my-order-status-pill.is-dispatched {
+  background: #E6F7F5;
+  border-color: #5EEAD4;
+  color: #0F766E;
+}
+
+.my-order-status-pill.is-delivered {
+  background: #ECFDF5;
+  border-color: #6EE7B7;
+  color: #065F46;
+}
+
+.my-order-status-pill.is-cancelled {
+  background: #FEF2F2;
+  border-color: #FCA5A5;
+  color: #991B1B;
+}
+
+.my-order-org {
+  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #141815;
+  margin: 0 0 6px;
+}
+
+.my-order-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: #605C54;
+}
+
+/* 4-Step Visual Progress Tracker */
+.my-order-tracker {
+  position: relative;
+  padding: 10px 6px 6px;
+  margin-bottom: 20px;
+}
+
+.my-order-tracker-track {
+  position: absolute;
+  top: 26px;
+  left: 12%;
+  right: 12%;
+  height: 3px;
+  background: #EAE2D0;
+  border-radius: 999px;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.my-order-tracker-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #C5A059 0%, #8A6A1F 100%);
+  transition: width 0.35s ease;
+}
+
+.my-order-tracker-steps {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.my-order-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.my-order-step-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid #D8CEBA;
+  color: #8A8273;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+}
+
+.my-order-step.is-done .my-order-step-dot {
+  background: linear-gradient(135deg, #C5A059 0%, #8A6A1F 100%);
+  border-color: #8A6A1F;
+  color: #FFFFFF;
+}
+
+.my-order-step.is-current .my-order-step-dot {
+  background: #141815;
+  border-color: #C5A059;
+  color: #FBF9F4;
+  box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.26);
+}
+
+.my-order-step-title {
+  font-family: var(--font-brand, 'Poppins', sans-serif);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #7D786F;
+  line-height: 1.3;
+}
+
+.my-order-step.is-done .my-order-step-title,
+.my-order-step.is-current .my-order-step-title {
+  color: #141815;
+  font-weight: 700;
+}
+
+.my-order-step-caption {
+  font-size: 0.7rem;
+  color: #8B867C;
+  line-height: 1.35;
+}
+
+.my-order-cancelled-banner {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #FEF2F2;
+  border: 1px solid #FCA5A5;
+  color: #991B1B;
+  font-size: 0.85rem;
+  margin-bottom: 18px;
+}
+
+/* Dispatch & Tracking Notes Box */
+.my-order-tracking-note {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #FBF9F4;
+  border: 1px solid rgba(197, 160, 89, 0.42);
+  border-left: 4px solid #C5A059;
+  margin-bottom: 18px;
+}
+
+.my-order-tracking-note-label {
+  font-family: var(--font-brand, 'Poppins', sans-serif);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8A6A1F;
+  margin-bottom: 5px;
+}
+
+.my-order-tracking-note-body {
+  font-size: 0.88rem;
+  color: #1F2421;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+/* Itemized Products Table */
+.my-order-items-box {
+  border: 1px solid rgba(197, 160, 89, 0.28);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.my-order-items-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: #F8F3E7;
+  border-bottom: 1px solid rgba(197, 160, 89, 0.22);
+  font-family: var(--font-brand, 'Poppins', sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8A6A1F;
+}
+
+.my-order-items-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.my-order-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #F2ECE0;
+}
+
+.my-order-item-row:last-child {
+  border-bottom: none;
+}
+
+.my-order-item-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.my-order-item-thumb {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: #FBF9F4;
+  border: 1px solid #EAE2D0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  padding: 3px;
+}
+
+.my-order-item-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.my-order-item-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #141815;
+}
+
+.my-order-item-code {
+  font-size: 0.75rem;
+  color: #8A6A1F;
+  font-weight: 600;
+}
+
+.my-order-item-meta {
+  font-size: 0.76rem;
+  color: #6B6862;
+}
+
+.my-order-item-qty {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #FBF7EE;
+  border: 1px solid rgba(197, 160, 89, 0.45);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #7C5C19;
+}
+
+/* Responsive */
+@media (max-width: 767px) {
+  .my-orders-page {
+    padding: 96px 0 60px;
+  }
+
+  .my-orders-container {
+    padding: 0 16px;
+  }
+
+  .my-orders-signin-card,
+  .my-order-card {
+    padding: 22px 18px;
+  }
+
+  .my-order-tracker-track {
+    display: none;
+  }
+
+  .my-order-tracker-steps {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .my-order-step {
+    flex-direction: row;
+    text-align: left;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .my-order-step-caption {
+    display: none;
+  }
+}

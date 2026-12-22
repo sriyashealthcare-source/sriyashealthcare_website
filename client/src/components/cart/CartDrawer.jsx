@@ -1,8 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
+import { useCustomerAuth } from '../../context/CustomerAuthContext';
 import { orderService } from '../../services/orderService';
+import GoogleSignInButton from '../auth/GoogleSignInButton';
 import '../../styles/cart.css';
+import '../../styles/myOrders.css';
 
 const COUNTRY_CODES = [
   { code: '+91', label: '🇮🇳 +91 (India)' },
@@ -35,6 +38,7 @@ const INITIAL_FORM = {
 export default function CartDrawer() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { customer, isCustomerAuthenticated, signOutCustomer } = useCustomerAuth();
   const {
     items,
     totalItemsCount,
@@ -75,6 +79,21 @@ export default function CartDrawer() {
     const t = setTimeout(() => setBadgeBumping(false), 380);
     return () => clearTimeout(t);
   }, [pulseCount]);
+
+  // Auto-fill verified buyer Name & Email whenever signed in with Google
+  useEffect(() => {
+    if (!customer) return;
+    setForm((prev) => ({
+      ...prev,
+      full_name: prev.full_name.trim() ? prev.full_name : (customer.name || ''),
+      email: customer.email || prev.email
+    }));
+    setFieldErrors((prev) => ({
+      ...prev,
+      email: '',
+      ...(customer.name ? { full_name: '' } : {})
+    }));
+  }, [customer]);
 
   // Sync React isDrawerOpen state with native <dialog>.showModal() / .close()
   useEffect(() => {
@@ -253,7 +272,11 @@ export default function CartDrawer() {
 
       setLastSubmittedOrder(response.order);
       clearCart();
-      setForm(INITIAL_FORM);
+      setForm({
+        ...INITIAL_FORM,
+        full_name: customer?.name || '',
+        email: customer?.email || ''
+      });
       setFieldErrors({});
       setDrawerStep('confirmed');
     } catch (err) {
@@ -270,6 +293,11 @@ export default function CartDrawer() {
   const handleBrowseProducts = () => {
     closeDrawer();
     navigate('/products');
+  };
+
+  const handleOpenMyOrders = () => {
+    closeDrawer();
+    navigate('/my-orders');
   };
 
   const handleCopyOrderRef = async () => {
@@ -292,8 +320,19 @@ export default function CartDrawer() {
 
   return (
     <>
-      {/* Floating Cart / Order List Trigger (positioned cleanly above existing bottom-right FABs) */}
+      {/* Floating My Orders & Order List Triggers (Strictly on /products/* and /contact ONLY) */}
       <div className="floating-cart-anchor">
+        <Link
+          to="/my-orders"
+          id="floating-my-orders-btn"
+          className="floating-my-orders-pill"
+          aria-label="Track My Orders"
+          title="My Orders & Status Tracker"
+        >
+          <span aria-hidden="true">📋</span>
+          <span>My Orders</span>
+        </Link>
+
         <button
           type="button"
           id="floating-order-cart-btn"
@@ -369,6 +408,57 @@ export default function CartDrawer() {
           {drawerStep === 'cart' && (
             <>
               <div className="cart-drawer-body">
+                {/* Buyer Google Sign-In / Signed-In Bar */}
+                <div className="cart-buyer-auth-bar">
+                  {isCustomerAuthenticated && customer ? (
+                    <div className="cart-buyer-signed-in">
+                      <div className="cart-buyer-signed-in-info">
+                        {customer.picture ? (
+                          <img
+                            src={customer.picture}
+                            alt={customer.name}
+                            className="cart-buyer-avatar"
+                            referrerPolicy="no-referrer"
+                          />
+                        ) : (
+                          <span className="cart-buyer-avatar-fallback" aria-hidden="true">
+                            {(customer.name || customer.email || 'B')[0].toUpperCase()}
+                          </span>
+                        )}
+                        <div style={{ minWidth: 0 }}>
+                          <div className="cart-buyer-name">{customer.name}</div>
+                          <div className="cart-buyer-email">{customer.email}</div>
+                        </div>
+                      </div>
+                      <div className="cart-buyer-signed-in-actions">
+                        <button
+                          type="button"
+                          id="cart-view-my-orders-btn"
+                          className="cart-buyer-orders-btn"
+                          onClick={handleOpenMyOrders}
+                        >
+                          View My Orders →
+                        </button>
+                        <button
+                          type="button"
+                          className="cart-buyer-signout-link"
+                          onClick={signOutCustomer}
+                        >
+                          Sign out
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="cart-buyer-signin-prompt">
+                      <div className="cart-buyer-signin-text">
+                        <strong>Track your orders live</strong>
+                        <span>Sign in with Google to auto-fill details &amp; track orders, or continue as guest.</span>
+                      </div>
+                      <GoogleSignInButton compact label="Sign in with Google" />
+                    </div>
+                  )}
+                </div>
+
                 {items.length === 0 ? (
                   <div className="cart-empty-state">
                     <div className="cart-empty-icon" aria-hidden="true">
@@ -530,6 +620,18 @@ export default function CartDrawer() {
                   </div>
                 )}
 
+                {!isCustomerAuthenticated && (
+                  <div className="cart-buyer-auth-bar" style={{ marginBottom: '16px' }}>
+                    <div className="cart-buyer-signin-prompt">
+                      <div className="cart-buyer-signin-text">
+                        <strong>Sign in with Google (Optional)</strong>
+                        <span>Auto-fill your verified email to track this order live on My Orders.</span>
+                      </div>
+                      <GoogleSignInButton compact label="Sign in with Google" />
+                    </div>
+                  </div>
+                )}
+
                 <div className="cart-form-fields">
                   <div className="cart-field">
                     <label htmlFor="order-full-name">
@@ -584,21 +686,28 @@ export default function CartDrawer() {
                   <div className="cart-field">
                     <label htmlFor="order-email">
                       Email Address <span className="cart-req-star" aria-hidden="true">*</span>
+                      {isCustomerAuthenticated && (
+                        <span className="cart-verified-email-badge">✓ Verified via Google</span>
+                      )}
                     </label>
                     <input
                       ref={emailRef}
                       id="order-email"
                       name="email"
                       type="email"
-                      className="cart-input"
+                      className={`cart-input ${isCustomerAuthenticated ? 'is-readonly-verified' : ''}`}
                       autoComplete="email"
                       autoCorrect="off"
                       autoCapitalize="none"
                       spellCheck={false}
                       enterKeyHint="next"
                       placeholder="procurement@hospital.org"
-                      value={form.email}
-                      onChange={(e) => handleInputChange('email', e.target.value)}
+                      value={isCustomerAuthenticated && customer?.email ? customer.email : form.email}
+                      readOnly={Boolean(isCustomerAuthenticated && customer?.email)}
+                      onChange={(e) => {
+                        if (isCustomerAuthenticated) return;
+                        handleInputChange('email', e.target.value);
+                      }}
                       onBlur={(e) => handleFieldBlur('email', e.target.value)}
                       required
                       aria-invalid={fieldErrors.email ? 'true' : 'false'}
@@ -800,9 +909,9 @@ export default function CartDrawer() {
                 <button
                   type="button"
                   className="cart-btn-secondary"
-                  onClick={closeDrawer}
+                  onClick={handleOpenMyOrders}
                 >
-                  Close
+                  📋 Track in My Orders
                 </button>
                 <button
                   type="button"
