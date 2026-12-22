@@ -40,6 +40,9 @@ function buildCareerEmailPayload(inquiry, adminEmail) {
     `Phone / WhatsApp: ${inquiry.phone}`,
     `Location (City & Country): ${inquiry.country_city}`,
     inquiry.linkedin_or_portfolio_url ? `LinkedIn / Portfolio: ${inquiry.linkedin_or_portfolio_url}` : null,
+    inquiry.candidate_photo_url ? 'Candidate Photograph: Attached (view in Admin Portal)' : null,
+    inquiry.aadhaar_masked ? `Aadhaar (Masked): ${inquiry.aadhaar_masked}` : null,
+    inquiry.aadhaar_card_url ? 'ID / Aadhaar Document: Attached (view in Admin Portal)' : null,
     inquiry.resume_url ? `Resume / CV: ${inquiry.resume_url}` : 'Resume / CV: Not attached',
     `Status: ${inquiry.status || 'New'}`,
     `Submitted At: ${submittedStr}`,
@@ -63,6 +66,9 @@ function buildCareerEmailPayload(inquiry, adminEmail) {
           <tr><td style="padding: 6px 0; color: #6b7280;">Phone / WhatsApp</td><td style="padding: 6px 0;">${escapeHtml(inquiry.phone)}</td></tr>
           <tr><td style="padding: 6px 0; color: #6b7280;">City &amp; Country</td><td style="padding: 6px 0;">${escapeHtml(inquiry.country_city)}</td></tr>
           ${inquiry.linkedin_or_portfolio_url ? `<tr><td style="padding: 6px 0; color: #6b7280;">LinkedIn / Portfolio</td><td style="padding: 6px 0;"><a href="${escapeHtml(inquiry.linkedin_or_portfolio_url)}">${escapeHtml(inquiry.linkedin_or_portfolio_url)}</a></td></tr>` : ''}
+          ${inquiry.candidate_photo_url ? `<tr><td style="padding: 6px 0; color: #6b7280;">Candidate Photograph</td><td style="padding: 6px 0;">Attached (view in Admin Portal)</td></tr>` : ''}
+          ${inquiry.aadhaar_masked ? `<tr><td style="padding: 6px 0; color: #6b7280;">Aadhaar (Masked)</td><td style="padding: 6px 0;">${escapeHtml(inquiry.aadhaar_masked)}</td></tr>` : ''}
+          ${inquiry.aadhaar_card_url ? `<tr><td style="padding: 6px 0; color: #6b7280;">ID / Aadhaar Document</td><td style="padding: 6px 0;">Attached (view in Admin Portal)</td></tr>` : ''}
           ${inquiry.resume_url ? `<tr><td style="padding: 6px 0; color: #6b7280;">Resume / CV</td><td style="padding: 6px 0;"><a href="${escapeHtml(inquiry.resume_url)}">${escapeHtml(inquiry.resume_filename || 'Download Resume')}</a></td></tr>` : ''}
           <tr><td style="padding: 6px 0; color: #6b7280;">Submitted</td><td style="padding: 6px 0;">${escapeHtml(submittedStr)}</td></tr>
         </table>

@@ -98,6 +98,8 @@ export default function AdminCareersManagement() {
   const [selectedInquiry, setSelectedInquiry] = useState(null);
   const [notifyingId, setNotifyingId] = useState(null);
   const [notifyFeedback, setNotifyFeedback] = useState(null);
+  const [revealedAadhaar, setRevealedAadhaar] = useState('');
+  const [revealingAadhaar, setRevealingAadhaar] = useState(false);
 
   // Toast
   const [toast, setToast] = useState(null);
@@ -278,6 +280,35 @@ export default function AdminCareersManagement() {
       showToast(err.response?.data?.message || 'Failed to trigger email notification.', true);
     } finally {
       setNotifyingId(null);
+    }
+  };
+
+  const handleCloseInquiryModal = () => {
+    setSelectedInquiry(null);
+    setNotifyFeedback(null);
+    setRevealedAadhaar('');
+    setRevealingAadhaar(false);
+  };
+
+  const handleToggleRevealAadhaar = async () => {
+    if (!selectedInquiry) return;
+    if (revealedAadhaar) {
+      setRevealedAadhaar('');
+      return;
+    }
+    const id = selectedInquiry.id || selectedInquiry._id;
+    try {
+      setRevealingAadhaar(true);
+      const res = await careerService.revealInquiryAadhaar(id);
+      if (res?.aadhaar_formatted) {
+        setRevealedAadhaar(res.aadhaar_formatted);
+      } else {
+        showToast('No Aadhaar number recorded for this candidate.', true);
+      }
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Unable to reveal Aadhaar number.', true);
+    } finally {
+      setRevealingAadhaar(false);
     }
   };
 
@@ -637,9 +668,11 @@ export default function AdminCareersManagement() {
               <table className="admin-table">
                 <thead>
                   <tr>
+                    <th style={{ width: '58px' }}>Photo</th>
                     <th>Candidate</th>
                     <th>Role / Inquiry Type</th>
                     <th>Contact</th>
+                    <th>ID / Aadhaar</th>
                     <th>Resume</th>
                     <th>Status</th>
                     <th>Submitted</th>
@@ -650,8 +683,49 @@ export default function AdminCareersManagement() {
                   {inquiries.map((inq) => {
                     const id = inq.id || inq._id;
                     const badgeStyle = getStatusBadgeStyle(inq.status);
+                    const initials = (inq.full_name || '?')
+                      .split(/\s+/)
+                      .filter(Boolean)
+                      .slice(0, 2)
+                      .map((part) => part[0]?.toUpperCase())
+                      .join('');
                     return (
                       <tr key={id}>
+                        <td>
+                          {inq.candidate_photo_url ? (
+                            <img
+                              src={resolveAssetUrl(inq.candidate_photo_url)}
+                              alt={inq.full_name}
+                              style={{
+                                width: '40px',
+                                height: '40px',
+                                borderRadius: '50%',
+                                objectFit: 'cover',
+                                border: '1.5px solid rgba(197, 160, 89, 0.55)',
+                                display: 'block'
+                              }}
+                            />
+                          ) : (
+                            <span
+                              aria-label="No photograph uploaded"
+                              style={{
+                                width: '40px',
+                                height: '40px',
+                                borderRadius: '50%',
+                                background: '#FBF9F4',
+                                border: '1px solid rgba(197, 160, 89, 0.38)',
+                                color: '#8A6A1F',
+                                fontWeight: 700,
+                                fontSize: '0.76rem',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                              }}
+                            >
+                              {initials}
+                            </span>
+                          )}
+                        </td>
                         <td>
                           <div className="admin-prod-name">{inq.full_name}</div>
                           <div style={{ fontSize: '0.76rem', color: 'var(--text-mute)' }}>
@@ -673,6 +747,38 @@ export default function AdminCareersManagement() {
                             </a>
                           </div>
                           <div style={{ fontSize: '0.78rem', color: 'var(--text-mute)' }}>{inq.phone}</div>
+                        </td>
+                        <td>
+                          {inq.aadhaar_masked ? (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
+                              <span
+                                style={{
+                                  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+                                  fontSize: '0.76rem',
+                                  fontWeight: 600,
+                                  padding: '2px 7px',
+                                  borderRadius: '6px',
+                                  background: '#FBF9F4',
+                                  border: '1px solid rgba(197, 160, 89, 0.4)',
+                                  color: '#6E5316',
+                                  whiteSpace: 'nowrap'
+                                }}
+                              >
+                                {inq.aadhaar_masked}
+                              </span>
+                              {inq.aadhaar_card_url && (
+                                <span style={{ fontSize: '0.7rem', color: '#047857', fontWeight: 600 }}>
+                                  🪪 ID Doc Attached
+                                </span>
+                              )}
+                            </div>
+                          ) : inq.aadhaar_card_url ? (
+                            <span style={{ fontSize: '0.74rem', color: '#047857', fontWeight: 600 }}>
+                              🪪 ID Doc Only
+                            </span>
+                          ) : (
+                            <span style={{ fontSize: '0.76rem', color: 'var(--text-mute)' }}>Not provided</span>
+                          )}
                         </td>
                         <td>
                           {inq.resume_url ? (
@@ -723,6 +829,8 @@ export default function AdminCareersManagement() {
                               onClick={() => {
                                 setSelectedInquiry(inq);
                                 setNotifyFeedback(null);
+                                setRevealedAadhaar('');
+                                setRevealingAadhaar(false);
                               }}
                             >
                               View Details
@@ -897,23 +1005,58 @@ export default function AdminCareersManagement() {
           MODAL: CANDIDATE INQUIRY DETAIL & EMAIL FORWARDING
       ═══════════════════════════════════════════════════════════ */}
       {selectedInquiry && (
-        <div className="admin-modal-backdrop" onClick={() => setSelectedInquiry(null)}>
+        <div className="admin-modal-backdrop" onClick={handleCloseInquiryModal}>
           <div
             className="admin-modal-dialog"
-            style={{ maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto' }}
+            style={{ maxWidth: '680px', maxHeight: '90vh', overflowY: 'auto' }}
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', marginBottom: '14px' }}>
-              <div>
-                <div style={{ fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--gold-dark)' }}>
-                  {selectedInquiry.job_title}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                {selectedInquiry.candidate_photo_url && (
+                  <a
+                    href={resolveAssetUrl(selectedInquiry.candidate_photo_url)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full photograph in new tab"
+                    style={{ flexShrink: 0 }}
+                  >
+                    <img
+                      src={resolveAssetUrl(selectedInquiry.candidate_photo_url)}
+                      alt={`${selectedInquiry.full_name} photograph`}
+                      style={{
+                        width: '76px',
+                        height: '76px',
+                        borderRadius: '12px',
+                        objectFit: 'cover',
+                        border: '2px solid rgba(197, 160, 89, 0.65)',
+                        boxShadow: '0 4px 12px rgba(15, 18, 16, 0.1)',
+                        display: 'block'
+                      }}
+                    />
+                  </a>
+                )}
+                <div>
+                  <div style={{ fontSize: '0.74rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--gold-dark)' }}>
+                    {selectedInquiry.job_title}
+                  </div>
+                  <h3 style={{ margin: '4px 0 0' }}>{selectedInquiry.full_name}</h3>
+                  {selectedInquiry.candidate_photo_url && (
+                    <a
+                      href={resolveAssetUrl(selectedInquiry.candidate_photo_url)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ fontSize: '0.74rem', color: 'var(--gold-dark)', textDecoration: 'underline' }}
+                    >
+                      Open full photograph ↗
+                    </a>
+                  )}
                 </div>
-                <h3 style={{ margin: '4px 0 0' }}>{selectedInquiry.full_name}</h3>
               </div>
               <button
                 type="button"
                 className="adm-btn adm-btn-secondary adm-btn-sm"
-                onClick={() => setSelectedInquiry(null)}
+                onClick={handleCloseInquiryModal}
               >
                 ✕ Close
               </button>
@@ -965,6 +1108,96 @@ export default function AdminCareersManagement() {
               )}
             </div>
 
+            {/* Identity & KYC Verification Summary */}
+            <div
+              style={{
+                padding: '14px',
+                background: '#FFFFFF',
+                borderRadius: '10px',
+                border: '1px solid rgba(197, 160, 89, 0.35)',
+                marginBottom: '16px',
+                fontSize: '0.84rem'
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '8px',
+                  marginBottom: '10px'
+                }}
+              >
+                <strong style={{ fontSize: '0.74rem', color: 'var(--gold-dark)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                  Identity &amp; Aadhaar Verification
+                </strong>
+                {selectedInquiry.kyc_consent && (
+                  <span
+                    style={{
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                      padding: '2px 8px',
+                      borderRadius: '999px',
+                      background: '#ECFDF5',
+                      border: '1px solid #6EE7B7',
+                      color: '#065F46'
+                    }}
+                  >
+                    ✓ DPDP Recruitment Consent Verified
+                  </span>
+                )}
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '10px'
+                }}
+              >
+                <div>
+                  <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-mute)', textTransform: 'uppercase' }}>
+                    Aadhaar Number
+                  </span>
+                  {selectedInquiry.aadhaar_masked ? (
+                    <span
+                      id="admin-detail-aadhaar-value"
+                      style={{
+                        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+                        fontSize: '0.94rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.08em',
+                        color: '#1F2937'
+                      }}
+                    >
+                      {revealedAadhaar || selectedInquiry.aadhaar_masked}
+                    </span>
+                  ) : (
+                    <span style={{ color: 'var(--text-mute)', fontSize: '0.82rem' }}>Not provided</span>
+                  )}
+                </div>
+
+                {selectedInquiry.has_aadhaar_number && (
+                  <button
+                    type="button"
+                    className="adm-btn adm-btn-secondary adm-btn-sm"
+                    aria-pressed={Boolean(revealedAadhaar)}
+                    onClick={handleToggleRevealAadhaar}
+                    disabled={revealingAadhaar}
+                  >
+                    {revealingAadhaar
+                      ? 'Decrypting...'
+                      : revealedAadhaar
+                        ? '🙈 Hide Number'
+                        : '👁 Reveal Full Aadhaar'}
+                  </button>
+                )}
+              </div>
+            </div>
+
             <div style={{ marginBottom: '16px' }}>
               <div style={{ fontSize: '0.76rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-mute)', marginBottom: '6px' }}>
                 Candidate Message / Questions
@@ -1000,6 +1233,19 @@ export default function AdminCareersManagement() {
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-mute)' }}>
                   No resume file attached (role inquiry).
                 </span>
+              )}
+
+              {selectedInquiry.aadhaar_card_url && (
+                <a
+                  href={resolveAssetUrl(selectedInquiry.aadhaar_card_url)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download={selectedInquiry.aadhaar_card_filename || undefined}
+                  className="adm-btn adm-btn-secondary"
+                  style={{ textDecoration: 'none' }}
+                >
+                  🪪 View / Download ID Card ({selectedInquiry.aadhaar_card_filename || 'ID'})
+                </a>
               )}
 
               <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>

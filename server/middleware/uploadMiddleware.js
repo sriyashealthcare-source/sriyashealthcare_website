@@ -9,6 +9,10 @@ const ALLOWED_RESUME_TYPES = [
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 ];
 const ALLOWED_RESUME_EXTS = ['.pdf', '.doc', '.docx'];
+const ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+const ALLOWED_PHOTO_EXTS = ['.jpg', '.jpeg', '.png', '.webp'];
+const ALLOWED_ID_CARD_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+const ALLOWED_ID_CARD_EXTS = ['.jpg', '.jpeg', '.png', '.pdf'];
 
 function isSafeSvg(buffer) {
   if (!buffer) return false;
@@ -127,12 +131,90 @@ const careerResumeUpload = multer({
 
 const uploadCareerResume = careerResumeUpload.single('resume');
 
+const careerApplicationFileFilter = (req, file, cb) => {
+  const lower = (file.originalname || '').toLowerCase();
+
+  if (file.fieldname === 'candidate_photo') {
+    const validExt = ALLOWED_PHOTO_EXTS.some((ext) => lower.endsWith(ext));
+    if (ALLOWED_PHOTO_TYPES.includes(file.mimetype) || validExt) {
+      return cb(null, true);
+    }
+    const err = new Error('Only JPG, JPEG, PNG, and WEBP image files are allowed for Candidate Photograph.');
+    err.statusCode = 400;
+    return cb(err, false);
+  }
+
+  if (file.fieldname === 'aadhaar_card') {
+    const validExt = ALLOWED_ID_CARD_EXTS.some((ext) => lower.endsWith(ext));
+    if (ALLOWED_ID_CARD_TYPES.includes(file.mimetype) || validExt) {
+      return cb(null, true);
+    }
+    const err = new Error('Only JPG, JPEG, PNG, and PDF files are allowed for Aadhaar / ID Card.');
+    err.statusCode = 400;
+    return cb(err, false);
+  }
+
+  if (file.fieldname === 'resume') {
+    const validExt = ALLOWED_RESUME_EXTS.some((ext) => lower.endsWith(ext));
+    if (ALLOWED_RESUME_TYPES.includes(file.mimetype) || validExt) {
+      return cb(null, true);
+    }
+    const err = new Error('Only PDF, DOC, and DOCX files are allowed for resumes / CVs.');
+    err.statusCode = 400;
+    return cb(err, false);
+  }
+
+  const err = new Error(`Unexpected file field: ${file.fieldname}`);
+  err.statusCode = 400;
+  return cb(err, false);
+};
+
+const careerApplicationUpload = multer({
+  storage,
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10 MB upper bound (per-field 5 MB checks enforced below)
+    files: 3
+  },
+  fileFilter: careerApplicationFileFilter
+}).fields([
+  { name: 'resume', maxCount: 1 },
+  { name: 'candidate_photo', maxCount: 1 },
+  { name: 'aadhaar_card', maxCount: 1 }
+]);
+
+const MAX_KYC_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+const uploadCareerApplicationFiles = (req, res, next) => {
+  careerApplicationUpload(req, res, (err) => {
+    if (err) {
+      return next(err);
+    }
+
+    const photoFile = req.files?.candidate_photo?.[0];
+    if (photoFile && photoFile.size > MAX_KYC_FILE_BYTES) {
+      const sizeErr = new Error('Candidate photograph exceeds the 5 MB size limit.');
+      sizeErr.statusCode = 400;
+      return next(sizeErr);
+    }
+
+    const idCardFile = req.files?.aadhaar_card?.[0];
+    if (idCardFile && idCardFile.size > MAX_KYC_FILE_BYTES) {
+      const sizeErr = new Error('Aadhaar / ID Card document exceeds the 5 MB size limit.');
+      sizeErr.statusCode = 400;
+      return next(sizeErr);
+    }
+
+    return next();
+  });
+};
+
 module.exports = {
   upload,
   uploadProductFiles,
   uploadCategoryHero,
   uploadBrandLogo,
   uploadCareerResume,
+  uploadCareerApplicationFiles,
   isSafeSvg
 };
 

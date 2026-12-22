@@ -55,6 +55,60 @@ const careerInquirySchema = new mongoose.Schema(
       trim: true,
       default: ''
     },
+    candidate_photo_url: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    candidate_photo_filename: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    candidate_photo_public_id: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    aadhaar_number_encrypted: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    aadhaar_last4: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    aadhaar_masked: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    aadhaar_card_url: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    aadhaar_card_filename: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    aadhaar_card_public_id: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    aadhaar_card_resource_type: {
+      type: String,
+      enum: ['image', 'raw', ''],
+      default: ''
+    },
+    kyc_consent: {
+      type: Boolean,
+      default: false
+    },
     message: {
       type: String,
       required: [true, 'Message or question is required'],

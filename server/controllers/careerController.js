@@ -3,6 +3,14 @@ const CareerJob = require('../models/CareerJob');
 const CareerInquiry = require('../models/CareerInquiry');
 const { uploadBuffer, deleteAsset, CLOUDINARY_FOLDERS } = require('../config/cloudinary');
 const { sendCareerAdminNotification, buildCareerEmailPayload, resolveAdminNotificationEmail } = require('../utils/careerMailer');
+const {
+  normalizeAadhaarDigits,
+  isValidAadhaarDigits,
+  formatAadhaarDisplay,
+  maskAadhaarDigits,
+  encryptAadhaar,
+  decryptAadhaar
+} = require('../utils/kycCrypto');
 
 const VALID_EMPLOYMENT_TYPES = ['Full-Time', 'Part-Time', 'Contract', 'Internship'];
 const VALID_INQUIRY_STATUSES = ['New', 'Reviewed', 'Contacted', 'Shortlisted', 'Archived'];
@@ -63,6 +71,14 @@ function serializeInquiry(inq) {
     linkedin_or_portfolio_url: plain.linkedin_or_portfolio_url || '',
     resume_url: plain.resume_url || '',
     resume_filename: plain.resume_filename || '',
+    candidate_photo_url: plain.candidate_photo_url || '',
+    candidate_photo_filename: plain.candidate_photo_filename || '',
+    aadhaar_masked: plain.aadhaar_masked || (plain.aadhaar_last4 ? `XXXX-XXXX-${plain.aadhaar_last4}` : ''),
+    has_aadhaar_number: Boolean(plain.aadhaar_number_encrypted),
+    aadhaar_card_url: plain.aadhaar_card_url || '',
+    aadhaar_card_filename: plain.aadhaar_card_filename || '',
+    aadhaar_card_resource_type: plain.aadhaar_card_resource_type || '',
+    kyc_consent: Boolean(plain.kyc_consent),
     message: plain.message || '',
     status: plain.status || 'New',
     email_notification_sent: Boolean(plain.email_notification_sent),
@@ -167,20 +183,101 @@ const submitCareerInquiry = async (req, res, next) => {
       }
     }
 
+    // Extract uploaded files (candidate_photo required, aadhaar_card & resume optional)
+    const photoFile = req.files?.candidate_photo?.[0] || null;
+    const aadhaarCardFile = req.files?.aadhaar_card?.[0] || null;
+    const resumeFile = req.files?.resume?.[0] || req.file || null;
+
+    if (!photoFile || !photoFile.buffer) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please upload your candidate photograph (JPG, PNG, or WEBP, max 5 MB).'
+      });
+    }
+
+    const rawConsent = body.kyc_consent;
+    const kycConsent =
+      rawConsent === true ||
+      rawConsent === 'true' ||
+      rawConsent === '1' ||
+      rawConsent === 'on';
+    if (!kycConsent) {
+      return res.status(400).json({
+        success: false,
+        message:
+          'Please confirm your consent for Sriyas Healthcare Private Limited to process your photograph and identity details for recruitment verification.'
+      });
+    }
+
+    // Validate & encrypt optional 12-digit Aadhaar number
+    const rawAadhaarInput = String(body.aadhaar_number || '').trim();
+    let aadhaarEncrypted = '';
+    let aadhaarLast4 = '';
+    let aadhaarMasked = '';
+
+    if (rawAadhaarInput) {
+      const aadhaarDigits = normalizeAadhaarDigits(rawAadhaarInput);
+      if (!isValidAadhaarDigits(aadhaarDigits)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please enter a valid 12-digit Aadhaar number (XXXX XXXX XXXX) or leave it blank.'
+        });
+      }
+      aadhaarEncrypted = encryptAadhaar(aadhaarDigits);
+      aadhaarLast4 = aadhaarDigits.slice(-4);
+      aadhaarMasked = maskAadhaarDigits(aadhaarDigits);
+    }
+
+    // Upload Candidate Photograph (required)
+    let candidatePhotoUrl = '';
+    let candidatePhotoFilename = '';
+    let candidatePhotoPublicId = '';
+    {
+      const uploadedPhoto = await uploadBuffer(
+        photoFile.buffer,
+        photoFile.originalname || 'candidate-photo.jpg',
+        CLOUDINARY_FOLDERS.careerPhotos || 'sriyas-healthcare/careers/photos',
+        'image'
+      );
+      candidatePhotoUrl = uploadedPhoto.url || '';
+      candidatePhotoFilename = photoFile.originalname || uploadedPhoto.filename || 'candidate-photo.jpg';
+      candidatePhotoPublicId = uploadedPhoto.publicId || '';
+    }
+
+    // Optional Aadhaar / ID Card Document upload (JPG, PNG, or PDF)
+    let aadhaarCardUrl = '';
+    let aadhaarCardFilename = '';
+    let aadhaarCardPublicId = '';
+    let aadhaarCardResourceType = '';
+    if (aadhaarCardFile && aadhaarCardFile.buffer) {
+      const lowerIdName = (aadhaarCardFile.originalname || '').toLowerCase();
+      const isPdf = aadhaarCardFile.mimetype === 'application/pdf' || lowerIdName.endsWith('.pdf');
+      aadhaarCardResourceType = isPdf ? 'raw' : 'image';
+      const uploadedId = await uploadBuffer(
+        aadhaarCardFile.buffer,
+        aadhaarCardFile.originalname || (isPdf ? 'aadhaar-id.pdf' : 'aadhaar-id.jpg'),
+        CLOUDINARY_FOLDERS.careerIds || 'sriyas-healthcare/careers/ids',
+        aadhaarCardResourceType
+      );
+      aadhaarCardUrl = uploadedId.url || '';
+      aadhaarCardFilename = aadhaarCardFile.originalname || uploadedId.filename || 'id-document';
+      aadhaarCardPublicId = uploadedId.publicId || '';
+    }
+
     // Optional resume upload (PDF/DOC/DOCX)
     let resumeUrl = '';
     let resumeFilename = '';
     let resumePublicId = '';
 
-    if (req.file && req.file.buffer) {
+    if (resumeFile && resumeFile.buffer) {
       const uploaded = await uploadBuffer(
-        req.file.buffer,
-        req.file.originalname || 'resume.pdf',
+        resumeFile.buffer,
+        resumeFile.originalname || 'resume.pdf',
         CLOUDINARY_FOLDERS.resumes || 'sriyas-healthcare/resumes',
         'raw'
       );
       resumeUrl = uploaded.url || '';
-      resumeFilename = req.file.originalname || uploaded.filename || 'resume.pdf';
+      resumeFilename = resumeFile.originalname || uploaded.filename || 'resume.pdf';
       resumePublicId = uploaded.publicId || '';
     }
 
@@ -199,6 +296,17 @@ const submitCareerInquiry = async (req, res, next) => {
       resume_url: resumeUrl,
       resume_filename: resumeFilename,
       resume_public_id: resumePublicId,
+      candidate_photo_url: candidatePhotoUrl,
+      candidate_photo_filename: candidatePhotoFilename,
+      candidate_photo_public_id: candidatePhotoPublicId,
+      aadhaar_number_encrypted: aadhaarEncrypted,
+      aadhaar_last4: aadhaarLast4,
+      aadhaar_masked: aadhaarMasked,
+      aadhaar_card_url: aadhaarCardUrl,
+      aadhaar_card_filename: aadhaarCardFilename,
+      aadhaar_card_public_id: aadhaarCardPublicId,
+      aadhaar_card_resource_type: aadhaarCardResourceType,
+      kyc_consent: true,
       message: cleanMessage,
       status: 'New',
       email_notification_sent: false,
@@ -452,6 +560,7 @@ const getAdminInquiries = async (req, res, next) => {
           item.phone,
           item.country_city,
           item.job_title,
+          item.aadhaar_masked,
           item.message
         ]
           .filter(Boolean)
@@ -538,6 +647,33 @@ const notifyAdminForInquiry = async (req, res, next) => {
   }
 };
 
+// GET /api/admin/careers/inquiries/:id/reveal-aadhaar — Controlled reveal for authenticated admins
+const revealAdminInquiryAadhaar = async (req, res, next) => {
+  try {
+    const inquiry = await CareerInquiry.findById(req.params.id).lean();
+    if (!inquiry) {
+      return res.status(404).json({ success: false, message: 'Candidate inquiry not found.' });
+    }
+    if (!inquiry.aadhaar_number_encrypted) {
+      return res.status(404).json({ success: false, message: 'No Aadhaar number was provided for this application.' });
+    }
+
+    const digits = decryptAadhaar(inquiry.aadhaar_number_encrypted);
+    if (!digits) {
+      return res.status(500).json({ success: false, message: 'Unable to decrypt Aadhaar number.' });
+    }
+
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.status(200).json({
+      success: true,
+      aadhaar_formatted: formatAadhaarDisplay(digits),
+      aadhaar_masked: inquiry.aadhaar_masked || maskAadhaarDigits(digits)
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // DELETE /api/admin/careers/inquiries/:id
 const deleteAdminInquiry = async (req, res, next) => {
   try {
@@ -548,6 +684,16 @@ const deleteAdminInquiry = async (req, res, next) => {
 
     if (existing.resume_public_id) {
       await deleteAsset(existing.resume_public_id, 'raw', false).catch(() => {});
+    }
+    if (existing.candidate_photo_public_id) {
+      await deleteAsset(existing.candidate_photo_public_id, 'image', false).catch(() => {});
+    }
+    if (existing.aadhaar_card_public_id) {
+      await deleteAsset(
+        existing.aadhaar_card_public_id,
+        existing.aadhaar_card_resource_type || 'raw',
+        false
+      ).catch(() => {});
     }
 
     await CareerInquiry.findByIdAndDelete(req.params.id);
@@ -572,5 +718,6 @@ module.exports = {
   getAdminInquiries,
   updateAdminInquiryStatus,
   notifyAdminForInquiry,
+  revealAdminInquiryAadhaar,
   deleteAdminInquiry
 };

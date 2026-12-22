@@ -61,6 +61,11 @@ export const careerService = {
     return data;
   },
 
+  async revealInquiryAadhaar(id) {
+    const { data } = await api.get(`/admin/careers/inquiries/${id}/reveal-aadhaar`);
+    return data;
+  },
+
   async deleteAdminInquiry(id) {
     const { data } = await api.delete(`/admin/careers/inquiries/${id}`);
     return data;

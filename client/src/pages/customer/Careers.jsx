@@ -37,6 +37,15 @@ function formatPostedDate(dt) {
   }
 }
 
+function formatAadhaarInput(raw) {
+  const digits = String(raw || '').replace(/\D/g, '').slice(0, 12);
+  if (digits.length <= 4) return digits;
+  if (digits.length <= 8) return `${digits.slice(0, 4)} ${digits.slice(4)}`;
+  return `${digits.slice(0, 4)} ${digits.slice(4, 8)} ${digits.slice(8)}`;
+}
+
+const MAX_KYC_BYTES = 5 * 1024 * 1024; // 5 MB
+
 export default function Careers() {
   const { primaryEmail, primaryPhone } = useContactInfo();
 
@@ -60,6 +69,11 @@ export default function Careers() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [countryCity, setCountryCity] = useState('');
   const [linkedinUrl, setLinkedinUrl] = useState('');
+  const [candidatePhotoFile, setCandidatePhotoFile] = useState(null);
+  const [candidatePhotoPreviewUrl, setCandidatePhotoPreviewUrl] = useState('');
+  const [aadhaarNumber, setAadhaarNumber] = useState('');
+  const [aadhaarCardFile, setAadhaarCardFile] = useState(null);
+  const [kycConsent, setKycConsent] = useState(false);
   const [resumeFile, setResumeFile] = useState(null);
   const [message, setMessage] = useState('');
 
@@ -73,6 +87,10 @@ export default function Careers() {
   const emailInputRef = useRef(null);
   const phoneInputRef = useRef(null);
   const locationInputRef = useRef(null);
+  const photoInputRef = useRef(null);
+  const aadhaarInputRef = useRef(null);
+  const aadhaarCardInputRef = useRef(null);
+  const kycConsentInputRef = useRef(null);
   const messageInputRef = useRef(null);
   const resumeInputRef = useRef(null);
 
@@ -80,6 +98,15 @@ export default function Careers() {
     document.title = 'Careers at Sriyas Healthcare | Join Our Medical & Surgical Team';
     trackAnalyticsEvent('page_view', { pagePath: '/careers', pageTitle: 'Careers at Sriyas Healthcare' });
   }, []);
+
+  // Revoke object URL whenever candidate photo preview changes or component unmounts
+  useEffect(() => {
+    return () => {
+      if (candidatePhotoPreviewUrl) {
+        URL.revokeObjectURL(candidatePhotoPreviewUrl);
+      }
+    };
+  }, [candidatePhotoPreviewUrl]);
 
   useEffect(() => {
     let mounted = true;
@@ -169,6 +196,13 @@ export default function Careers() {
     if (name === 'country_city') {
       return val.length >= 2 ? '' : 'Please enter your current city and country.';
     }
+    if (name === 'aadhaar_number') {
+      if (!val) return '';
+      const digits = val.replace(/\D/g, '');
+      return digits.length === 12
+        ? ''
+        : 'Please enter a valid 12-digit Aadhaar number (XXXX XXXX XXXX) or leave blank.';
+    }
     if (name === 'message') {
       return val.length >= 10 ? '' : 'Please share a brief message or question (at least 10 characters).';
     }
@@ -182,6 +216,85 @@ export default function Careers() {
 
   const clearFieldError = (name) => {
     setFieldErrors((prev) => (prev[name] ? { ...prev, [name]: '' } : prev));
+  };
+
+  const handleCandidatePhotoChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const lower = file.name.toLowerCase();
+    const validExt =
+      lower.endsWith('.jpg') ||
+      lower.endsWith('.jpeg') ||
+      lower.endsWith('.png') ||
+      lower.endsWith('.webp');
+    const validMime = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(file.type);
+    if (!validExt && !validMime) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        candidate_photo: 'Please upload a JPG, JPEG, PNG, or WEBP photograph.'
+      }));
+      e.target.value = '';
+      return;
+    }
+    if (file.size > MAX_KYC_BYTES) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        candidate_photo: 'Photograph exceeds the 5 MB size limit.'
+      }));
+      e.target.value = '';
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    setCandidatePhotoFile(file);
+    setCandidatePhotoPreviewUrl(previewUrl);
+    clearFieldError('candidate_photo');
+  };
+
+  const handleClearCandidatePhoto = () => {
+    setCandidatePhotoFile(null);
+    setCandidatePhotoPreviewUrl('');
+    if (photoInputRef.current) photoInputRef.current.value = '';
+    clearFieldError('candidate_photo');
+  };
+
+  const handleAadhaarCardChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const lower = file.name.toLowerCase();
+    const validExt =
+      lower.endsWith('.jpg') ||
+      lower.endsWith('.jpeg') ||
+      lower.endsWith('.png') ||
+      lower.endsWith('.pdf');
+    const validMime = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'].includes(file.type);
+    if (!validExt && !validMime) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        aadhaar_card: 'Please upload a JPG, JPEG, PNG, or PDF ID document.'
+      }));
+      e.target.value = '';
+      return;
+    }
+    if (file.size > MAX_KYC_BYTES) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        aadhaar_card: 'ID document exceeds the 5 MB size limit.'
+      }));
+      e.target.value = '';
+      return;
+    }
+
+    setAadhaarCardFile(file);
+    clearFieldError('aadhaar_card');
+  };
+
+  const handleClearAadhaarCard = () => {
+    setAadhaarCardFile(null);
+    if (aadhaarCardInputRef.current) aadhaarCardInputRef.current.value = '';
+    clearFieldError('aadhaar_card');
   };
 
   const handleResumeChange = (e) => {
@@ -227,7 +340,14 @@ export default function Careers() {
       email: validateSingleField('email', email),
       phone: validateSingleField('phone', phoneNumber),
       country_city: validateSingleField('country_city', countryCity),
-      message: validateSingleField('message', message)
+      candidate_photo: candidatePhotoFile
+        ? ''
+        : 'Please upload your candidate photograph (JPG, PNG, or WEBP, max 5 MB).',
+      aadhaar_number: validateSingleField('aadhaar_number', aadhaarNumber),
+      message: validateSingleField('message', message),
+      kyc_consent: kycConsent
+        ? ''
+        : 'Please check the consent box to proceed with your application.'
     };
 
     const firstInvalidKey = Object.keys(errors).find((k) => Boolean(errors[k]));
@@ -238,7 +358,10 @@ export default function Careers() {
         email: emailInputRef,
         phone: phoneInputRef,
         country_city: locationInputRef,
-        message: messageInputRef
+        candidate_photo: photoInputRef,
+        aadhaar_number: aadhaarInputRef,
+        message: messageInputRef,
+        kyc_consent: kycConsentInputRef
       };
       refMap[firstInvalidKey]?.current?.focus();
       return;
@@ -261,6 +384,14 @@ export default function Careers() {
     fd.append('phone', combinedPhone);
     fd.append('country_city', countryCity.trim());
     fd.append('linkedin_or_portfolio_url', linkedinUrl.trim());
+    fd.append('candidate_photo', candidatePhotoFile);
+    if (aadhaarNumber.trim()) {
+      fd.append('aadhaar_number', aadhaarNumber.replace(/\D/g, ''));
+    }
+    if (aadhaarCardFile) {
+      fd.append('aadhaar_card', aadhaarCardFile);
+    }
+    fd.append('kyc_consent', 'true');
     fd.append('message', message.trim());
     if (resumeFile) {
       fd.append('resume', resumeFile);
@@ -278,13 +409,21 @@ export default function Careers() {
       setPhoneNumber('');
       setCountryCity('');
       setLinkedinUrl('');
+      setCandidatePhotoFile(null);
+      setCandidatePhotoPreviewUrl('');
+      setAadhaarNumber('');
+      setAadhaarCardFile(null);
+      setKycConsent(false);
       setMessage('');
       setResumeFile(null);
+      if (photoInputRef.current) photoInputRef.current.value = '';
+      if (aadhaarCardInputRef.current) aadhaarCardInputRef.current.value = '';
       if (resumeInputRef.current) resumeInputRef.current.value = '';
       setFieldErrors({});
       trackAnalyticsEvent('career_inquiry_submit', {
         jobTitle: resolvedTitle,
-        hasResume: Boolean(resumeFile)
+        hasResume: Boolean(resumeFile),
+        hasIdDocument: Boolean(aadhaarCardFile)
       });
     } catch (err) {
       setSubmitError(
@@ -804,6 +943,172 @@ export default function Careers() {
                 </div>
 
                 <div className="careers-field">
+                  <label htmlFor="career-photo">
+                    Candidate Photograph <span className="careers-req-star" aria-hidden="true">*</span>
+                  </label>
+                  <div
+                    className={`careers-upload-box careers-photo-upload-box${
+                      fieldErrors.candidate_photo ? ' careers-upload-box--error' : ''
+                    }`}
+                  >
+                    <div className="careers-photo-upload-inner">
+                      <div className="careers-photo-preview-frame" aria-hidden={!candidatePhotoPreviewUrl}>
+                        {candidatePhotoPreviewUrl ? (
+                          <img
+                            src={candidatePhotoPreviewUrl}
+                            alt="Selected candidate photograph preview"
+                            className="careers-photo-preview-img"
+                          />
+                        ) : (
+                          <span className="careers-photo-placeholder" aria-hidden="true">
+                            👤
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="careers-photo-upload-controls">
+                        <input
+                          ref={photoInputRef}
+                          id="career-photo"
+                          name="candidate_photo"
+                          type="file"
+                          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                          className="careers-visually-hidden"
+                          onChange={handleCandidatePhotoChange}
+                          aria-required="true"
+                          aria-invalid={fieldErrors.candidate_photo ? 'true' : 'false'}
+                          aria-describedby={fieldErrors.candidate_photo ? 'err-photo' : 'hint-photo'}
+                        />
+                        <label htmlFor="career-photo" className="careers-upload-label">
+                          <span aria-hidden="true">📷</span>
+                          <span>
+                            {candidatePhotoFile ? 'Change Photograph' : 'Upload Candidate Photo (JPG / PNG / WEBP)'}
+                          </span>
+                        </label>
+                        {candidatePhotoFile && (
+                          <div className="careers-upload-file-meta">
+                            <span className="careers-upload-filename" title={candidatePhotoFile.name}>
+                              {candidatePhotoFile.name}
+                            </span>
+                            <span>({Math.max(1, Math.round(candidatePhotoFile.size / 1024))} KB)</span>
+                            <button
+                              type="button"
+                              className="careers-upload-clear"
+                              onClick={handleClearCandidatePhoto}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  {fieldErrors.candidate_photo ? (
+                    <span id="err-photo" className="careers-field-error">
+                      {fieldErrors.candidate_photo}
+                    </span>
+                  ) : (
+                    <span id="hint-photo" className="careers-field-hint">
+                      Required · Recent passport-style headshot in JPG, JPEG, PNG, or WEBP (max 5 MB).
+                    </span>
+                  )}
+                </div>
+
+                <fieldset className="careers-kyc-fieldset">
+                  <legend className="careers-kyc-legend">
+                    Government ID / Aadhaar Verification (Optional)
+                  </legend>
+                  <p className="careers-kyc-intro">
+                    Optional identity verification for recruitment screening. Your Aadhaar number is
+                    encrypted at rest and displayed masked (<code>XXXX-XXXX-1234</code>) by default.
+                  </p>
+
+                  <div className="careers-field">
+                    <label htmlFor="career-aadhaar-number">Aadhaar Number (12 Digits · Optional)</label>
+                    <input
+                      ref={aadhaarInputRef}
+                      id="career-aadhaar-number"
+                      name="aadhaar_number"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={14}
+                      autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      enterKeyHint="next"
+                      className="careers-input careers-aadhaar-input"
+                      value={aadhaarNumber}
+                      onChange={(e) => {
+                        setAadhaarNumber(formatAadhaarInput(e.target.value));
+                        clearFieldError('aadhaar_number');
+                      }}
+                      onBlur={(e) => handleFieldBlur('aadhaar_number', e.target.value)}
+                      placeholder="XXXX XXXX XXXX"
+                      aria-invalid={fieldErrors.aadhaar_number ? 'true' : 'false'}
+                      aria-describedby={fieldErrors.aadhaar_number ? 'err-aadhaar' : 'hint-aadhaar'}
+                    />
+                    {fieldErrors.aadhaar_number ? (
+                      <span id="err-aadhaar" className="careers-field-error">
+                        {fieldErrors.aadhaar_number}
+                      </span>
+                    ) : (
+                      <span id="hint-aadhaar" className="careers-field-hint">
+                        Enter 12 numeric digits (auto-formatted as XXXX XXXX XXXX). Stored encrypted; only the last 4 digits are displayed by default.
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="careers-field" style={{ marginBlockEnd: 0 }}>
+                    <label htmlFor="career-aadhaar-card">Aadhaar / ID Card Document Upload (Optional)</label>
+                    <div className="careers-upload-box">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                        <input
+                          ref={aadhaarCardInputRef}
+                          id="career-aadhaar-card"
+                          name="aadhaar_card"
+                          type="file"
+                          accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                          className="careers-visually-hidden"
+                          onChange={handleAadhaarCardChange}
+                          aria-describedby={fieldErrors.aadhaar_card ? 'err-aadhaar-card' : 'hint-aadhaar-card'}
+                        />
+                        <label htmlFor="career-aadhaar-card" className="careers-upload-label">
+                          <span aria-hidden="true">🪪</span>
+                          <span>
+                            {aadhaarCardFile ? 'Change ID Document' : 'Upload Masked Aadhaar / ID Card (JPG / PNG / PDF)'}
+                          </span>
+                        </label>
+                        {aadhaarCardFile && (
+                          <div className="careers-upload-file-meta">
+                            <span className="careers-upload-filename" title={aadhaarCardFile.name}>
+                              {aadhaarCardFile.name}
+                            </span>
+                            <span>({Math.max(1, Math.round(aadhaarCardFile.size / 1024))} KB)</span>
+                            <button
+                              type="button"
+                              className="careers-upload-clear"
+                              onClick={handleClearAadhaarCard}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    {fieldErrors.aadhaar_card ? (
+                      <span id="err-aadhaar-card" className="careers-field-error">
+                        {fieldErrors.aadhaar_card}
+                      </span>
+                    ) : (
+                      <span id="hint-aadhaar-card" className="careers-field-hint">
+                        Recommended: Upload a <strong>Masked Aadhaar</strong> copy (downloaded from myAadhaar / UIDAI with the first 8 digits masked). Accepts JPG, JPEG, PNG, or PDF (max 5 MB).
+                      </span>
+                    )}
+                  </div>
+                </fieldset>
+
+                <div className="careers-field">
                   <label htmlFor="career-resume">Resume / CV Upload (Optional)</label>
                   <div className="careers-upload-box">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
@@ -826,7 +1131,7 @@ export default function Careers() {
                           <span className="careers-upload-filename" title={resumeFile.name}>
                             {resumeFile.name}
                           </span>
-                          <span>({(resumeFile.size / 1024).toFixed(0)} KB)</span>
+                          <span>({Math.max(1, Math.round(resumeFile.size / 1024))} KB)</span>
                           <button
                             type="button"
                             className="careers-upload-clear"
@@ -872,6 +1177,42 @@ export default function Careers() {
                   {fieldErrors.message && (
                     <span id="err-message" className="careers-field-error">
                       {fieldErrors.message}
+                    </span>
+                  )}
+                </div>
+
+                <div className="careers-field">
+                  <div
+                    className={`careers-consent-box${
+                      fieldErrors.kyc_consent ? ' careers-consent-box--error' : ''
+                    }`}
+                  >
+                    <input
+                      ref={kycConsentInputRef}
+                      id="career-kyc-consent"
+                      name="kyc_consent"
+                      type="checkbox"
+                      className="careers-consent-checkbox"
+                      checked={kycConsent}
+                      onChange={(e) => {
+                        setKycConsent(e.target.checked);
+                        if (e.target.checked) clearFieldError('kyc_consent');
+                      }}
+                      required
+                      aria-invalid={fieldErrors.kyc_consent ? 'true' : 'false'}
+                      aria-describedby={fieldErrors.kyc_consent ? 'err-kyc-consent' : undefined}
+                    />
+                    <label htmlFor="career-kyc-consent" className="careers-consent-label">
+                      <span>
+                        I consent to Sriyas Healthcare Private Limited processing my photograph and
+                        identity details strictly for recruitment verification.{' '}
+                        <span className="careers-req-star" aria-hidden="true">*</span>
+                      </span>
+                    </label>
+                  </div>
+                  {fieldErrors.kyc_consent && (
+                    <span id="err-kyc-consent" className="careers-field-error">
+                      {fieldErrors.kyc_consent}
                     </span>
                   )}
                 </div>
