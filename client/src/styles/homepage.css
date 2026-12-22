@@ -3726,15 +3726,17 @@
 
   /* Universal section wrapper for all homepage sections */
   .home-viewport-section {
-    height: 100vh !important;
-    height: 100dvh !important;
-    max-height: 100dvh !important;
-    overflow: hidden !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
     box-sizing: border-box !important;
-    padding-block: clamp(0.75rem, 2.2vh, 2rem) !important;
+    padding-block: clamp(0.75rem, 2.2dvh, 2rem) !important;
     padding-inline: 0 !important;
     scroll-snap-align: start !important;
     scroll-snap-stop: always !important;
@@ -3756,10 +3758,11 @@
 
   /* First section: Account for top fixed navbar so Hero fits completely above the fold */
   .home-viewport-section.hp-hero-section {
-    padding-top: calc(var(--navbar-height, 70px) + clamp(8px, 1.5vh, 20px)) !important;
-    padding-bottom: clamp(12px, 2vh, 28px) !important;
+    padding-top: calc(var(--navbar-height, 70px) + clamp(8px, 1.5dvh, 20px)) !important;
+    padding-bottom: clamp(12px, 2dvh, 28px) !important;
     min-height: 100dvh !important;
-    max-height: 100dvh !important;
+    height: auto !important;
+    max-height: none !important;
     justify-content: center !important;
   }
 
@@ -3767,7 +3770,7 @@
   .home-viewport-section > .hp-container {
     width: 100%;
     max-width: 1320px !important;
-    max-height: 100%;
+    max-height: none;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -4054,11 +4057,13 @@
      5. LEADERSHIP & TEAM SECTIONS (ALTERNATING EDITORIAL ROWS)
      ----------------------------------------------------------------- */
   .home-viewport-section.hp-people--leadership {
-    height: 100dvh !important;
     min-height: 100vh !important;
-    max-height: 100dvh !important;
-    overflow: hidden !important;
-    padding-block: clamp(0.75rem, 2vh, 1.5rem) !important;
+    min-height: 100dvh !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    padding-block: clamp(0.75rem, 2dvh, 1.5rem) !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
@@ -4386,9 +4391,9 @@
      7. VALUES SECTION — REPEATABLE SCROLL ENTRANCE ANIMATIONS
      ----------------------------------------------------------------- */
   .home-viewport-section.hp-values-section {
-    padding-block: clamp(1.5rem, 3vh, 2.75rem) !important;
+    padding-block: clamp(1.5rem, 3dvh, 2.75rem) !important;
     overflow-x: clip !important;
-    overflow-y: hidden !important;
+    overflow-y: visible !important;
   }
 
   .home-viewport-section.hp-values-section .hp-container {
@@ -4614,6 +4619,287 @@
     margin-top: clamp(14px, 2vh, 24px);
     padding-top: clamp(10px, 1.5vh, 18px);
     font-size: clamp(0.76rem, 1.15vh, 0.84rem);
+  }
+}
+
+/* ===================================================================
+   SHORT LAPTOP VIEWPORT ADAPTATION (13" / 14" Desktop Screens: max-height: 760px)
+   Strictly inactive on 15.6" screens (1440x900 / 1536x864) and mobile (<768px).
+   Compresses vertical spacing, media heights, and Hero orbitals proportionally
+   using fluid clamp()/dvh units so every section fits cleanly inside one viewport
+   below the fixed navbar with zero top or bottom clipping.
+   =================================================================== */
+@media (min-width: 768px) and (max-height: 760px) {
+  .home-viewport-section {
+    min-height: 100dvh !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    padding-top: calc(var(--navbar-height, 80px) + clamp(6px, 1.2dvh, 14px)) !important;
+    padding-bottom: clamp(10px, 1.8dvh, 20px) !important;
+  }
+
+  .home-viewport-section .hp-section-header {
+    margin-bottom: clamp(8px, 1.4dvh, 14px) !important;
+  }
+
+  .home-viewport-section .hp-eyebrow {
+    margin-bottom: clamp(2px, 0.5dvh, 5px) !important;
+    font-size: clamp(0.72rem, 1.25dvh, 0.84rem) !important;
+  }
+
+  .home-viewport-section .hp-heading {
+    font-size: clamp(1.55rem, 3.4dvh, 2.25rem) !important;
+    line-height: 1.15 !important;
+    margin: 0 0 clamp(3px, 0.5dvh, 6px) !important;
+  }
+
+  .home-viewport-section .hp-section-subtitle {
+    font-size: clamp(0.84rem, 1.45dvh, 0.96rem) !important;
+    line-height: 1.45 !important;
+  }
+
+  /* 1. Hero Section — Proportional Emblem, Strict 1:1 Orbits & Typography */
+  .home-viewport-section.hp-hero-section {
+    padding-top: calc(var(--navbar-height, 80px) + clamp(4px, 0.8dvh, 10px)) !important;
+    padding-bottom: clamp(8px, 1.4dvh, 16px) !important;
+  }
+
+  .home-viewport-section.hp-hero-section .hp-hero-emblem-slot {
+    height: clamp(64px, 11.2dvh, 94px);
+    width: calc(clamp(64px, 11.2dvh, 94px) * (197 / 217));
+  }
+
+  .home-viewport-section.hp-hero-section .sriyas-outer-orbital-wrap {
+    top: 53.5%;
+    width: min(560px, 76dvh);
+    height: min(560px, 76dvh);
+    aspect-ratio: 1 / 1;
+  }
+
+  .home-viewport-section.hp-hero-section .hp-hero-brand-lockup-wrapper {
+    margin: 0 auto clamp(4px, 0.7dvh, 9px);
+  }
+
+  .home-viewport-section.hp-hero-section .hp-hero-brand-name {
+    font-size: clamp(2.05rem, 4.8dvh, 3.1rem);
+  }
+
+  .home-viewport-section.hp-hero-section .hp-hero-brand-sub {
+    margin: clamp(3px, 0.55dvh, 7px) 0 0;
+    font-size: clamp(0.68rem, 1.2dvh, 0.85rem);
+  }
+
+  .home-viewport-section.hp-hero-section .hp-hero-tagline {
+    font-size: clamp(0.98rem, 2.2dvh, 1.32rem);
+    line-height: 1.28;
+    margin: 0 0 clamp(4px, 0.7dvh, 8px);
+  }
+
+  .home-viewport-section.hp-hero-section .hp-hero-intro {
+    font-size: clamp(0.8rem, 1.55dvh, 0.94rem);
+    line-height: 1.44;
+    margin: 0 0 clamp(6px, 1dvh, 10px);
+  }
+
+  .home-viewport-section.hp-hero-section .hp-hero-values {
+    margin: 0 0 clamp(8px, 1.3dvh, 14px);
+    font-size: clamp(0.66rem, 1.1dvh, 0.78rem);
+  }
+
+  .home-viewport-section.hp-hero-section .hp-hero-actions .hp-btn-gold,
+  .home-viewport-section.hp-hero-section .hp-hero-actions .hp-btn-outline {
+    padding: clamp(8px, 1.15dvh, 11px) clamp(18px, 1.7vw, 26px);
+    font-size: clamp(0.76rem, 1.25dvh, 0.86rem);
+  }
+
+  /* 2. About Section */
+  .home-viewport-section.hp-about-section .hp-about-grid {
+    gap: clamp(18px, 2.8vw, 40px) !important;
+  }
+
+  .home-viewport-section.hp-about-section .hp-lead-paragraph {
+    font-size: clamp(0.88rem, 1.55dvh, 0.98rem) !important;
+    line-height: 1.44 !important;
+    margin-bottom: clamp(3px, 0.5dvh, 6px) !important;
+  }
+
+  .home-viewport-section.hp-about-section .hp-body-paragraph {
+    font-size: clamp(0.82rem, 1.42dvh, 0.92rem) !important;
+    line-height: 1.42 !important;
+    margin-bottom: clamp(4px, 0.6dvh, 6px) !important;
+  }
+
+  .home-viewport-section.hp-about-section .hp-purpose-cards {
+    margin-top: clamp(5px, 0.8dvh, 9px) !important;
+    gap: clamp(8px, 1vw, 12px) !important;
+  }
+
+  .home-viewport-section.hp-about-section .hp-purpose-card {
+    padding: clamp(0.45rem, 0.9dvh, 0.7rem) clamp(0.75rem, 1.1vw, 1rem) !important;
+  }
+
+  .home-viewport-section.hp-about-section .hp-purpose-card p {
+    font-size: clamp(0.78rem, 1.32dvh, 0.88rem) !important;
+    line-height: 1.38 !important;
+  }
+
+  .home-viewport-section.hp-about-section .hp-about-visuals {
+    gap: clamp(0.45rem, 0.9dvh, 0.65rem) !important;
+  }
+
+  .home-viewport-section.hp-about-section .hp-collage-frame--primary .hp-collage-media {
+    height: clamp(130px, 22dvh, 178px) !important;
+  }
+
+  .home-viewport-section.hp-about-section .hp-collage-frame--secondary .hp-collage-media {
+    height: clamp(125px, 21dvh, 170px) !important;
+  }
+
+  .home-viewport-section.hp-about-section .hp-collage-caption {
+    font-size: clamp(0.72rem, 1.15dvh, 0.8rem) !important;
+    padding: 4px 6px 2px !important;
+  }
+
+  /* 3. Workplace Gallery / Carousel Section */
+  .home-viewport-section.hp-carousel-section .hp-carousel {
+    height: auto !important;
+    max-width: clamp(720px, 62vw, 840px) !important;
+  }
+
+  .home-viewport-section.hp-carousel-section .hp-carousel-media-wrap {
+    height: clamp(185px, 34dvh, 265px) !important;
+  }
+
+  .home-viewport-section.hp-carousel-section .hp-carousel-content {
+    padding: clamp(6px, 1.1dvh, 11px) clamp(14px, 1.8vw, 22px) !important;
+  }
+
+  .home-viewport-section.hp-carousel-section .hp-carousel-title {
+    font-size: clamp(1.02rem, 1.8dvh, 1.2rem) !important;
+  }
+
+  .home-viewport-section.hp-carousel-section .hp-carousel-caption {
+    font-size: clamp(0.84rem, 1.4dvh, 0.94rem) !important;
+    line-height: 1.4 !important;
+  }
+
+  /* 4. Leadership Section */
+  .home-viewport-section.hp-people--leadership .hp-section-header {
+    margin-bottom: clamp(0.45rem, 1.2dvh, 0.9rem) !important;
+  }
+
+  .home-viewport-section.hp-people--leadership .hp-leadership-container {
+    gap: clamp(0.5rem, 1.2dvh, 0.9rem) !important;
+  }
+
+  .home-viewport-section.hp-people--leadership .hp-leadership-photo-wrap {
+    height: clamp(138px, 24dvh, 190px) !important;
+  }
+
+  .home-viewport-section.hp-people--leadership .hp-leadership-name {
+    font-size: clamp(1.2rem, 2.2dvh, 1.55rem) !important;
+    margin-bottom: 2px !important;
+  }
+
+  .home-viewport-section.hp-people--leadership .hp-leadership-role {
+    font-size: clamp(0.76rem, 1.25dvh, 0.88rem) !important;
+    margin-bottom: 4px !important;
+  }
+
+  .home-viewport-section.hp-people--leadership .hp-leadership-bio {
+    font-size: clamp(0.86rem, 1.45dvh, 0.98rem) !important;
+    line-height: 1.42 !important;
+    margin-bottom: 6px !important;
+  }
+
+  /* 5. Specialists / Team Section */
+  .home-viewport-section.hp-people--team .hp-team-card {
+    padding: clamp(0.95rem, 1.8dvh, 1.4rem) clamp(1rem, 1.5vw, 1.45rem) !important;
+  }
+
+  .home-viewport-section.hp-people--team .hp-team-portrait-wrap {
+    width: clamp(74px, 11.5dvh, 92px) !important;
+    height: clamp(74px, 11.5dvh, 92px) !important;
+    margin-bottom: clamp(6px, 1dvh, 10px) !important;
+  }
+
+  .home-viewport-section.hp-people--team .hp-team-bio {
+    font-size: clamp(0.84rem, 1.4dvh, 0.94rem) !important;
+    line-height: 1.46 !important;
+  }
+
+  /* 6. What We Do Showcase */
+  .home-viewport-section.hp-wwd-showcase-section .hp-wwd-grid-layout {
+    padding: clamp(8px, 1.2dvh, 14px) clamp(14px, 1.8vw, 24px);
+    gap: clamp(10px, 1.5vw, 22px);
+  }
+
+  .home-viewport-section.hp-wwd-showcase-section .hp-wwd-photo-container {
+    max-height: clamp(92px, 15.5dvh, 138px);
+  }
+
+  .home-viewport-section.hp-wwd-showcase-section .hp-wwd-featured-body {
+    padding: 6px 0 0;
+  }
+
+  .home-viewport-section.hp-wwd-showcase-section .hp-wwd-rail-item {
+    padding: clamp(5px, 0.8dvh, 9px) clamp(10px, 1.1vw, 14px);
+  }
+
+  /* 7. Values & Commitment Section */
+  .home-viewport-section.hp-values-section .hp-values-layout {
+    grid-template-columns: clamp(320px, 31vw, 420px) minmax(0, 1fr) !important;
+    gap: clamp(18px, 2.4vw, 36px) !important;
+  }
+
+  .home-viewport-section.hp-values-section .hp-values-intro .hp-heading {
+    font-size: clamp(1.5rem, 3.1dvh, 2.05rem) !important;
+    margin-bottom: 4px !important;
+  }
+
+  .home-viewport-section.hp-values-section .hp-values-intro .hp-section-subtitle {
+    font-size: clamp(0.82rem, 1.38dvh, 0.92rem) !important;
+    line-height: 1.4 !important;
+    margin-bottom: 6px !important;
+  }
+
+  .home-viewport-section.hp-values-section .hp-values-feature-frame {
+    height: clamp(210px, 37dvh, 305px) !important;
+    aspect-ratio: auto !important;
+    margin-top: 6px !important;
+  }
+
+  .home-viewport-section.hp-values-section .hp-values-sequence {
+    gap: clamp(8px, 1.2dvh, 12px) clamp(10px, 1.2vw, 16px) !important;
+  }
+
+  .home-viewport-section.hp-values-section .hp-value-item {
+    padding: clamp(9px, 1.35dvh, 14px) clamp(12px, 1.2vw, 16px) !important;
+    gap: 10px !important;
+  }
+
+  .home-viewport-section.hp-values-section .hp-value-numeral {
+    font-size: clamp(1rem, 1.65dvh, 1.18rem) !important;
+  }
+
+  .home-viewport-section.hp-values-section .hp-value-title {
+    font-size: clamp(0.9rem, 1.5dvh, 1.04rem) !important;
+  }
+
+  .home-viewport-section.hp-values-section .hp-value-description {
+    font-size: clamp(0.78rem, 1.3dvh, 0.88rem) !important;
+    line-height: 1.4 !important;
+  }
+
+  /* 8. CTA Section */
+  .home-viewport-section.hp-cta-section .hp-cta-card {
+    padding: clamp(16px, 2.8dvh, 30px) clamp(18px, 2.6vw, 34px);
+  }
+
+  .home-viewport-section.hp-cta-section .hp-cta-heading {
+    font-size: clamp(1.38rem, 2.7dvh, 1.95rem);
   }
 }
 
