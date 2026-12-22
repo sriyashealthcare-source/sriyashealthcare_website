@@ -187,21 +187,31 @@ const MAX_KYC_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 const uploadCareerApplicationFiles = (req, res, next) => {
   careerApplicationUpload(req, res, (err) => {
     if (err) {
-      return next(err);
+      let message = err.message || 'File upload failed.';
+      if (err.name === 'MulterError') {
+        if (err.code === 'LIMIT_FILE_SIZE') {
+          message = 'Uploaded file exceeds the maximum allowed size.';
+        } else if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+          message = `Unexpected file upload field: ${err.field || 'unknown'}. Allowed fields: candidate_photo, aadhaar_card, resume.`;
+        }
+      }
+      return res.status(err.statusCode || 400).json({
+        success: false,
+        error: message,
+        message
+      });
     }
 
     const photoFile = req.files?.candidate_photo?.[0];
     if (photoFile && photoFile.size > MAX_KYC_FILE_BYTES) {
-      const sizeErr = new Error('Candidate photograph exceeds the 5 MB size limit.');
-      sizeErr.statusCode = 400;
-      return next(sizeErr);
+      const message = 'Candidate photograph exceeds the 5 MB size limit.';
+      return res.status(400).json({ success: false, error: message, message });
     }
 
     const idCardFile = req.files?.aadhaar_card?.[0];
     if (idCardFile && idCardFile.size > MAX_KYC_FILE_BYTES) {
-      const sizeErr = new Error('Aadhaar / ID Card document exceeds the 5 MB size limit.');
-      sizeErr.statusCode = 400;
-      return next(sizeErr);
+      const message = 'Aadhaar / ID Card document exceeds the 5 MB size limit.';
+      return res.status(400).json({ success: false, error: message, message });
     }
 
     return next();

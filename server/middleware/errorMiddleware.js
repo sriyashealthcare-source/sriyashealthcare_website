@@ -24,7 +24,9 @@ const errorHandler = (err, req, res, next) => {
   } else if (err.name === 'MulterError') {
     statusCode = 400;
     if (err.code === 'LIMIT_FILE_SIZE') {
-      message = 'Uploaded file exceeds the maximum allowed size (15 MB).';
+      message = 'Uploaded file exceeds the maximum allowed size.';
+    } else if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+      message = `File upload error: Unexpected field${err.field ? ` (${err.field})` : ''}.`;
     } else {
       message = `File upload error: ${err.message}`;
     }
@@ -34,11 +36,15 @@ const errorHandler = (err, req, res, next) => {
     console.error('[ServerError]', err.stack || err.message);
   }
 
+  const finalMessage =
+    statusCode === 500 && process.env.NODE_ENV === 'production'
+      ? 'Internal server error. Please try again later.'
+      : message;
+
   res.status(statusCode).json({
     success: false,
-    message: statusCode === 500 && process.env.NODE_ENV === 'production'
-      ? 'Internal server error. Please try again later.'
-      : message
+    error: finalMessage,
+    message: finalMessage
   });
 };
 
