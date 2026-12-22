@@ -136,8 +136,17 @@ export default function CartDrawer() {
     };
   }, [closeDrawer]);
 
-  // Never render floating cart on Admin routes
-  if (location.pathname.startsWith('/admin')) {
+  // Strictly show floating Order List button & drawer ONLY on Products and Contact routes
+  const pathname = location.pathname || '/';
+  const isOrderCartVisibleRoute =
+    pathname === '/products' ||
+    pathname.startsWith('/products/') ||
+    pathname === '/product' ||
+    pathname.startsWith('/product/') ||
+    pathname === '/contact' ||
+    pathname === '/contact/';
+
+  if (!isOrderCartVisibleRoute) {
     return null;
   }
 
