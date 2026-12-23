@@ -10,8 +10,15 @@
 
 html {
   scroll-behavior: smooth;
+  /* Mobile/tablet stays at standard 16px base; desktop scales smoothly from ~15.5px on 1280px/14" screens up to ~18.5px on 1920px+/17.2" screens */
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
+}
+
+@media (min-width: 1024px) {
+  html {
+    font-size: clamp(15.5px, calc(12px + 0.28vw), 18.5px);
+  }
 }
 
 body {

@@ -103,7 +103,7 @@
 
 .careers-hero-title {
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-  font-size: 42px;
+  font-size: 2.3rem;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.01em;
@@ -114,14 +114,14 @@
 
 @media (max-width: 1023px) {
   .careers-hero-title {
-    font-size: 2.25rem;
+    font-size: 2rem;
     line-height: 1.2;
   }
 }
 
 @media (max-width: 639px) {
   .careers-hero-title {
-    font-size: 1.875rem;
+    font-size: 1.75rem;
     line-height: 1.22;
   }
 }
@@ -190,7 +190,7 @@
 
 .careers-section-heading {
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-  font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.4rem);
+  font-size: clamp(1.55rem, 1.2rem + 0.8vw, 2.05rem);
   font-weight: 600;
   color: var(--ink, #1A1D1B);
   margin: 0 0 6px;
