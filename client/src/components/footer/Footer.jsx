@@ -213,11 +213,6 @@ export default function Footer() {
                   Contact &amp; Institutional Supply
                 </Link>
               </li>
-              <li>
-                <Link to="/admin/login" className="footer-nav-link footer-nav-link--muted">
-                  Admin Portal
-                </Link>
-              </li>
             </ul>
           </div>
 
