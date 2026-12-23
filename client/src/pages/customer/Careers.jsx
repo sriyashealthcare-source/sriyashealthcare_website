@@ -1232,7 +1232,7 @@ export default function Careers() {
 
                 <div className="careers-field">
                   <label htmlFor="career-photo">
-                    Candidate Photograph <span className="careers-req-star" aria-hidden="true">*</span>
+                    Candidate Photo <span className="careers-req-star" aria-hidden="true">*</span>
                   </label>
                   <div
                     className={`careers-upload-box careers-photo-upload-box${
@@ -1280,8 +1280,8 @@ export default function Careers() {
                           <span aria-hidden="true">📷</span>
                           <span>
                             {candidatePhotoFile || (isEditingResponse && existingFiles.photo?.url)
-                              ? 'Change Photograph'
-                              : 'Upload Candidate Photo (JPG / PNG / WEBP)'}
+                              ? 'Change Photo (JPG, PNG, WEBP)'
+                              : 'Upload Photo (JPG, PNG, WEBP)'}
                           </span>
                         </label>
                         {candidatePhotoFile ? (
@@ -1315,7 +1315,7 @@ export default function Careers() {
                     </span>
                   ) : (
                     <span id="hint-photo" className="careers-field-hint">
-                      Required · Recent passport-style headshot in JPG, JPEG, PNG, or WEBP (max 5 MB).
+                      Passport-style photo · Max 5 MB
                     </span>
                   )}
                 </div>
@@ -1324,14 +1324,10 @@ export default function Careers() {
                   <legend className="careers-kyc-legend">
                     Government ID / Aadhaar Verification
                   </legend>
-                  <p className="careers-kyc-intro">
-                    Mandatory identity verification for recruitment screening. Your Aadhaar number is
-                    encrypted at rest and displayed masked (<code>XXXX-XXXX-1234</code>) by default.
-                  </p>
 
                   <div className="careers-field">
                     <label htmlFor="career-aadhaar-number">
-                      Aadhaar Number (12 Digits) <span className="careers-req-star" aria-hidden="true">*</span>
+                      Aadhaar Number <span className="careers-req-star" aria-hidden="true">*</span>
                     </label>
                     <input
                       ref={aadhaarInputRef}
@@ -1363,14 +1359,14 @@ export default function Careers() {
                       </span>
                     ) : (
                       <span id="hint-aadhaar" className="careers-field-hint">
-                        Required · Enter 12 numeric digits (auto-formatted as XXXX XXXX XXXX). Stored encrypted; only the last 4 digits are displayed by default.
+                        12 digits · Encrypted &amp; masked by default
                       </span>
                     )}
                   </div>
 
                   <div className="careers-field" style={{ marginBlockEnd: 0 }}>
                     <label htmlFor="career-aadhaar-card">
-                      Aadhaar / ID Card Document Upload <span className="careers-req-star" aria-hidden="true">*</span>
+                      Aadhaar / ID Card <span className="careers-req-star" aria-hidden="true">*</span>
                     </label>
                     <div
                       className={`careers-upload-box${
@@ -1394,8 +1390,8 @@ export default function Careers() {
                           <span aria-hidden="true">🪪</span>
                           <span>
                             {aadhaarCardFile || (isEditingResponse && existingFiles.aadhaarCard?.url)
-                              ? 'Change ID Document'
-                              : 'Upload Masked Aadhaar / ID Card (JPG / PNG / PDF)'}
+                              ? 'Change ID Card (JPG, PNG, PDF)'
+                              : 'Upload ID Card (JPG, PNG, PDF)'}
                           </span>
                         </label>
                         {aadhaarCardFile ? (
@@ -1428,7 +1424,7 @@ export default function Careers() {
                       </span>
                     ) : (
                       <span id="hint-aadhaar-card" className="careers-field-hint">
-                        Required · Recommended: Upload a <strong>Masked Aadhaar</strong> copy (downloaded from myAadhaar / UIDAI with the first 8 digits masked). Accepts JPG, JPEG, PNG, or PDF (max 5 MB).
+                        Masked Aadhaar recommended · Max 5 MB
                       </span>
                     )}
                   </div>
@@ -1436,7 +1432,7 @@ export default function Careers() {
 
                 <div className="careers-field">
                   <label htmlFor="career-resume">
-                    Resume / CV Upload <span className="careers-req-star" aria-hidden="true">*</span>
+                    Resume / CV <span className="careers-req-star" aria-hidden="true">*</span>
                   </label>
                   <div
                     className={`careers-upload-box${
@@ -1460,8 +1456,8 @@ export default function Careers() {
                         <span aria-hidden="true">📎</span>
                         <span>
                           {resumeFile || (isEditingResponse && existingFiles.resume?.url)
-                            ? 'Change Resume File'
-                            : 'Upload Resume / CV (PDF / DOC / DOCX)'}
+                            ? 'Change Resume / CV (PDF, DOC, DOCX)'
+                            : 'Upload Resume / CV (PDF, DOC, DOCX)'}
                         </span>
                       </label>
                       {resumeFile ? (
@@ -1494,7 +1490,7 @@ export default function Careers() {
                     </span>
                   ) : (
                     <span id="hint-resume" className="careers-field-hint">
-                      Required · Upload your latest Resume or CV in PDF, DOC, or DOCX format (max 10 MB).
+                      Max 10 MB
                     </span>
                   )}
                 </div>
