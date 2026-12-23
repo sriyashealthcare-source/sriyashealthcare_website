@@ -1345,7 +1345,7 @@ body.mobile-nav-open .hp-hero-morph-traveler {
 }
 
 .contact-header.contact-header--centered {
-  max-width: 800px;
+  max-width: 920px;
   margin: 0 auto 52px;
   text-align: center;
   padding: 0 20px;
@@ -1375,9 +1375,9 @@ body.mobile-nav-open .hp-hero-morph-traveler {
 
 .contact-hero-title {
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-  font-size: clamp(2.35rem, 1.45rem + 2.8vw, 3.65rem);
-  font-weight: 600;
-  line-height: 1.14;
+  font-size: clamp(2.2rem, 3.8vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.08;
   letter-spacing: 0.01em;
   color: var(--ink, #1A1D1B);
   margin: 0 0 18px;
@@ -3319,7 +3319,7 @@ body.mobile-nav-open .hp-hero-morph-traveler {
 }
 
 .products-global-search-hero {
-  max-width: 860px;
+  max-width: 920px;
   margin: 0 auto 44px;
   text-align: center;
   padding: 0 16px;
@@ -3349,13 +3349,21 @@ body.mobile-nav-open .hp-hero-morph-traveler {
 
 .products-search-heading {
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-  font-size: clamp(2.35rem, 1.45rem + 2.8vw, 3.65rem);
-  font-weight: 600;
-  line-height: 1.14;
+  font-size: clamp(2.2rem, 3.8vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.08;
   letter-spacing: 0.01em;
   color: var(--ink, #1A1D1B);
   margin: 0 0 18px;
   text-wrap: balance;
+}
+
+@media (max-width: 767px) {
+  .products-search-heading,
+  .contact-hero-title {
+    font-size: clamp(1.75rem, 0.55rem + 4.9vw, 2.25rem);
+    line-height: 1.12;
+  }
 }
 
 .products-heading-rule {
