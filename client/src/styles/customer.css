@@ -3239,6 +3239,17 @@ body.mobile-nav-open .hp-hero-morph-traveler {
 }
 
 /* ═══ REDESIGNED GLOBAL & SECTIONAL SEARCH UI ═══ */
+.products-directory-breadcrumb-wrap {
+  max-width: 1200px;
+  margin: 0 auto 24px;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.partner-breadcrumbs.products-directory-breadcrumbs {
+  justify-content: center;
+}
+
 .products-global-search-hero {
   max-width: 860px;
   margin: 0 auto 44px;
@@ -3246,13 +3257,44 @@ body.mobile-nav-open .hp-hero-morph-traveler {
   padding: 0 16px;
 }
 
+.products-global-search-hero .partners-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: var(--font-brand, 'Montserrat', sans-serif);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #C5A059;
+  margin-bottom: 14px;
+}
+
+.products-global-search-hero .partners-eyebrow::before,
+.products-global-search-hero .partners-eyebrow::after {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: #C5A059;
+}
+
 .products-search-heading {
-  font-family: var(--font-heading);
-  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
-  font-weight: 700;
-  color: var(--ink);
-  margin: 0 0 22px;
-  letter-spacing: -0.01em;
+  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(2.35rem, 1.45rem + 2.8vw, 3.65rem);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: 0.01em;
+  color: var(--ink, #1A1D1B);
+  margin: 0 0 18px;
+  text-wrap: balance;
+}
+
+.products-heading-rule {
+  width: 64px;
+  height: 2px;
+  background: linear-gradient(90deg, #C5A059, #A9822C);
+  margin: 0 auto 24px;
 }
 
 .products-search-sub {
@@ -3265,9 +3307,13 @@ body.mobile-nav-open .hp-hero-morph-traveler {
 }
 
 .products-directory-intro {
-  max-width: 720px;
+  font-family: var(--font-body, 'Montserrat', sans-serif);
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+  line-height: 1.72;
+  color: var(--text-mute, #555555);
+  max-width: 660px;
   margin: 22px auto 22px;
-  line-height: 1.65;
+  text-wrap: balance;
 }
 
 .sh-search-bar-wrap {

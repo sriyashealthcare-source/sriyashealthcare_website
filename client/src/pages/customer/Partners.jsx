@@ -252,8 +252,8 @@ export default function Partners() {
       />
 
       <section className="partners-page" id="partners-page" aria-label="Our Partners and Products">
-        <div style={{ maxWidth: '1200px', margin: '0 auto 16px', padding: '0 24px' }}>
-          <nav className="partner-breadcrumbs" aria-label="Breadcrumbs">
+        <div className="products-directory-breadcrumb-wrap">
+          <nav className="partner-breadcrumbs products-directory-breadcrumbs" aria-label="Breadcrumbs">
             <Link to="/" className="breadcrumb-link">
               Home
             </Link>
@@ -266,6 +266,7 @@ export default function Partners() {
       <div className="products-global-search-hero">
         <div className="partners-eyebrow">AUTHORIZED MEDICAL DISTRIBUTOR</div>
         <h1 className="products-search-heading">Find the Right Healthcare Product</h1>
+        <div className="products-heading-rule" aria-hidden="true" />
 
         <GlobalSearchBar
           value={searchQuery}
