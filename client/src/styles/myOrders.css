@@ -5,7 +5,7 @@
 
 .my-orders-page {
   min-height: 78vh;
-  padding: 112px 0 72px;
+  padding: 96px 0 64px;
   background: linear-gradient(180deg, #FBF9F4 0%, #F7F3EA 100%);
 }
 
@@ -17,7 +17,7 @@
 
 .my-orders-breadcrumb-wrap {
   text-align: center;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .partner-breadcrumbs.my-orders-breadcrumbs {
@@ -27,7 +27,7 @@
 .my-orders-header {
   text-align: center;
   max-width: 920px;
-  margin: 0 auto 38px;
+  margin: 0 auto 28px;
 }
 
 .my-orders-eyebrow {
@@ -41,7 +41,7 @@
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: #C5A059;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .my-orders-eyebrow::before,
@@ -54,11 +54,11 @@
 
 .my-orders-title {
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-  font-size: clamp(2.2rem, 3.8vw, 3.8rem);
+  font-size: 42px;
   font-weight: 700;
   color: var(--ink, #1A1D1B);
-  margin: 0 0 18px;
-  line-height: 1.08;
+  margin: 0 0 14px;
+  line-height: 1.2;
   letter-spacing: 0.01em;
   text-wrap: balance;
 }
@@ -67,7 +67,7 @@
   width: 64px;
   height: 2px;
   background: linear-gradient(90deg, #C5A059, #A9822C);
-  margin: 0 auto 20px;
+  margin: 0 auto 16px;
 }
 
 .my-orders-subtitle {
@@ -80,10 +80,17 @@
   text-wrap: balance;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .my-orders-title {
-    font-size: clamp(1.75rem, 0.55rem + 4.9vw, 2.25rem);
-    line-height: 1.12;
+    font-size: 2.25rem;
+    line-height: 1.2;
+  }
+}
+
+@media (max-width: 639px) {
+  .my-orders-title {
+    font-size: 1.875rem;
+    line-height: 1.22;
   }
 }
 
