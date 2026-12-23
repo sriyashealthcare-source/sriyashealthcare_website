@@ -156,6 +156,16 @@
   align-items: center;
 }
 
+.nav-link.nav-link--login {
+  color: var(--gold-dark, #A9822C);
+  font-weight: 600;
+}
+
+.nav-link.nav-link--login:hover,
+.nav-link.nav-link--login.active {
+  color: var(--gold-deep, #8A6A1F);
+}
+
 .nav-account-trigger {
   width: 34px;
   height: 34px;

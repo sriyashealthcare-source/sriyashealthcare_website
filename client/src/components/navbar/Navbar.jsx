@@ -302,28 +302,14 @@ export default function Navbar() {
                 )}
               </>
             ) : (
-              <Link
+              <NavLink
                 to="/my-orders"
                 id="nav-account-trigger"
-                className={`nav-account-trigger ${isMyOrdersActive ? 'is-active' : ''}`}
-                aria-label="Sign In / My Orders"
-                title="Sign In / My Orders"
+                className={`nav-link nav-link--login ${isMyOrdersActive ? 'active' : ''}`}
+                aria-label="Login to My Orders"
               >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.85"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
-              </Link>
+                Login
+              </NavLink>
             )}
           </li>
         </ul>
@@ -484,31 +470,15 @@ export default function Navbar() {
                 </div>
               </>
             ) : (
-              <Link
+              <NavLink
                 to="/my-orders"
                 onClick={closeMenu}
                 className={`mobile-nav-link ${isMyOrdersActive ? 'active' : ''}`}
                 id="mobile-nav-signin"
               >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                  <svg
-                    width="17"
-                    height="17"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                    <circle cx="12" cy="7" r="4" />
-                  </svg>
-                  <span>Sign In / My Orders</span>
-                </span>
+                <span>Login</span>
                 <span aria-hidden="true">→</span>
-              </Link>
+              </NavLink>
             )}
           </div>
 
