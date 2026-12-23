@@ -646,28 +646,24 @@ export default function Careers() {
           </nav>
 
           <div className="careers-hero-content">
-            <div className="careers-eyebrow">Join Our Team</div>
-            <h1 className="careers-hero-title">Careers at Sriyas Healthcare</h1>
+            <h1 className="careers-hero-title">JOIN OUR TEAM</h1>
             <div className="careers-hero-rule" aria-hidden="true" />
             <p className="careers-hero-intro">
-              We partner with leading global surgical manufacturers to support hospitals, surgeons, and
-              clinical teams across India. We welcome dedicated healthcare, medical sales, clinical
-              support, regulatory, and operations professionals from India and around the world who
-              share our commitment to Care, Trust, and Innovation.
+              Join Sriyas Healthcare in driving surgical excellence and healthcare innovation across India.
             </p>
 
             <div className="careers-hero-highlights">
               <span className="careers-highlight-pill">
                 <span className="careers-highlight-dot" aria-hidden="true" />
-                Global Medical Device Alliances
+                Surgical Sales
               </span>
               <span className="careers-highlight-pill">
                 <span className="careers-highlight-dot" aria-hidden="true" />
-                Clinical &amp; Operating Room Impact
+                Clinical Support
               </span>
               <span className="careers-highlight-pill">
                 <span className="careers-highlight-dot" aria-hidden="true" />
-                India &amp; International Talent Welcome
+                Operations
               </span>
             </div>
           </div>
