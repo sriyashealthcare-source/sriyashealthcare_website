@@ -1333,6 +1333,74 @@ body.mobile-nav-open .hp-hero-morph-traveler {
   animation: fadeInUp 0.45s var(--ease) both;
 }
 
+.contact-breadcrumb-wrap {
+  max-width: 1100px;
+  margin: 0 auto 24px;
+  padding: 0 16px;
+  text-align: center;
+}
+
+.partner-breadcrumbs.contact-breadcrumbs {
+  justify-content: center;
+}
+
+.contact-header.contact-header--centered {
+  max-width: 800px;
+  margin: 0 auto 52px;
+  text-align: center;
+  padding: 0 20px;
+}
+
+.contact-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: var(--font-brand, 'Montserrat', sans-serif);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #C5A059;
+  margin-bottom: 14px;
+}
+
+.contact-eyebrow::before,
+.contact-eyebrow::after {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: #C5A059;
+}
+
+.contact-hero-title {
+  font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
+  font-size: clamp(2.35rem, 1.45rem + 2.8vw, 3.65rem);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: 0.01em;
+  color: var(--ink, #1A1D1B);
+  margin: 0 0 18px;
+  text-wrap: balance;
+}
+
+.contact-heading-rule {
+  width: 64px;
+  height: 2px;
+  background: linear-gradient(90deg, #C5A059, #A9822C);
+  margin: 0 auto 20px;
+}
+
+.contact-header.contact-header--centered .contact-hero-intro {
+  font-family: var(--font-body, 'Montserrat', sans-serif);
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+  line-height: 1.72;
+  color: var(--text-mute, #555555);
+  max-width: 620px;
+  margin: 0 auto 24px;
+  text-wrap: balance;
+}
+
 /* ═══════════════════════════════════════════════════════════
    5-TILE HORIZONTAL ROW CONTACT GRID (DESKTOP) & RESPONSIVE
    ═══════════════════════════════════════════════════════════ */

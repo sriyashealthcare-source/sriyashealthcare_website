@@ -293,8 +293,8 @@ export default function Contact() {
       />
 
       <section className="contact-section" id="contact-section" aria-label="Contact Information">
-        <div style={{ maxWidth: '1100px', margin: '0 auto 16px', padding: '0 16px' }}>
-          <nav className="partner-breadcrumbs" aria-label="Breadcrumbs">
+        <div className="contact-breadcrumb-wrap">
+          <nav className="partner-breadcrumbs contact-breadcrumbs" aria-label="Breadcrumbs">
             <Link to="/" className="breadcrumb-link">
               Home
             </Link>
@@ -303,15 +303,15 @@ export default function Contact() {
           </nav>
         </div>
 
-        <div className="contact-header">
-          <div className="eyebrow">Reach Us</div>
-          <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2.4rem', color: 'var(--ink)', margin: '8px 0 12px' }}>
-            Contact Sriyas Healthcare
-          </h1>
-          <p>
+        <div className="contact-header contact-header--centered">
+          <div className="contact-eyebrow">Reach Us</div>
+          <h1 className="contact-hero-title">Contact Sriyas Healthcare</h1>
+          <div className="contact-heading-rule" aria-hidden="true" />
+          <p className="contact-hero-intro">
             We&apos;re here to help. Reach out to us through any of the channels below or submit
             your product requirements using our secure enquiry form.
           </p>
+          <div className="gold-accent-line" aria-hidden="true" />
         </div>
 
         {/* Online Enquiry Form Card */}
