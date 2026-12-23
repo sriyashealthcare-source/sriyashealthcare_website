@@ -85,13 +85,28 @@
   background: linear-gradient(90deg, transparent, #C5A059);
 }
 
+.careers-hero .careers-eyebrow {
+  justify-content: center;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: #C5A059;
+  margin-bottom: 14px;
+}
+
+.careers-hero .careers-eyebrow::before,
+.careers-hero .careers-eyebrow::after {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: #C5A059;
+}
+
 .careers-hero-title {
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-  font-size: clamp(2.45rem, 1.55rem + 3vw, 3.8rem);
+  font-size: clamp(2.35rem, 1.45rem + 2.8vw, 3.65rem);
   font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  line-height: 1.14;
+  letter-spacing: 0.01em;
   color: var(--ink, #1A1D1B);
   margin: 0 0 18px;
   text-wrap: balance;

@@ -646,7 +646,8 @@ export default function Careers() {
           </nav>
 
           <div className="careers-hero-content">
-            <h1 className="careers-hero-title">JOIN OUR TEAM</h1>
+            <div className="careers-eyebrow">Join Our Team</div>
+            <h1 className="careers-hero-title">Careers at Sriyas Healthcare</h1>
             <div className="careers-hero-rule" aria-hidden="true" />
             <p className="careers-hero-intro">
               Join Sriyas Healthcare in driving surgical excellence and healthcare innovation across India.
