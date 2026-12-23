@@ -15,36 +15,76 @@
   padding: 0 24px;
 }
 
+.my-orders-breadcrumb-wrap {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.partner-breadcrumbs.my-orders-breadcrumbs {
+  justify-content: center;
+}
+
 .my-orders-header {
   text-align: center;
-  max-width: 720px;
-  margin: 0 auto 36px;
+  max-width: 920px;
+  margin: 0 auto 38px;
 }
 
 .my-orders-eyebrow {
-  font-family: var(--font-brand, 'Poppins', sans-serif);
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: var(--font-brand, 'Montserrat', sans-serif);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #8A6A1F;
-  margin-bottom: 10px;
+  color: #C5A059;
+  margin-bottom: 14px;
+}
+
+.my-orders-eyebrow::before,
+.my-orders-eyebrow::after {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: #C5A059;
 }
 
 .my-orders-title {
   font-family: var(--font-heading, 'Cormorant Garamond', Georgia, serif);
-  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-size: clamp(2.2rem, 3.8vw, 3.8rem);
   font-weight: 700;
-  color: #141815;
-  margin: 0 0 12px;
-  line-height: 1.15;
+  color: var(--ink, #1A1D1B);
+  margin: 0 0 18px;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+.my-orders-heading-rule {
+  width: 64px;
+  height: 2px;
+  background: linear-gradient(90deg, #C5A059, #A9822C);
+  margin: 0 auto 20px;
 }
 
 .my-orders-subtitle {
-  font-size: 0.96rem;
-  line-height: 1.6;
-  color: #55524A;
-  margin: 0 0 20px;
+  font-family: var(--font-body, 'Montserrat', sans-serif);
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+  line-height: 1.72;
+  color: var(--text-mute, #555555);
+  max-width: 620px;
+  margin: 0 auto;
+  text-wrap: balance;
+}
+
+@media (max-width: 767px) {
+  .my-orders-title {
+    font-size: clamp(1.75rem, 0.55rem + 4.9vw, 2.25rem);
+    line-height: 1.12;
+  }
 }
 
 /* ── Branded Google Sign-In Control (Gold #C5A059 & Black #000000) ── */
@@ -165,13 +205,10 @@
 }
 
 .my-orders-signin-footnote {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   line-height: 1.55;
-  color: #6B6862;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: #FBF9F4;
-  border: 1px solid rgba(197, 160, 89, 0.25);
+  color: #7A756D;
+  margin: 0;
 }
 
 .my-orders-browse-link {

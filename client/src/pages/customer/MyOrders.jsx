@@ -122,22 +122,22 @@ export default function MyOrders() {
 
       <section className="my-orders-page" aria-label="Buyer Order History and Live Status Tracker">
         <div className="my-orders-container">
-          <nav className="partner-breadcrumbs" aria-label="Breadcrumbs" style={{ marginBottom: '20px' }}>
-            <Link to="/" className="breadcrumb-link">Home</Link>
-            <span className="breadcrumb-sep">/</span>
-            <Link to="/products" className="breadcrumb-link">Products Directory</Link>
-            <span className="breadcrumb-sep">/</span>
-            <span className="breadcrumb-current">My Orders</span>
-          </nav>
+          <div className="my-orders-breadcrumb-wrap">
+            <nav className="partner-breadcrumbs my-orders-breadcrumbs" aria-label="Breadcrumbs">
+              <Link to="/" className="breadcrumb-link">Home</Link>
+              <span className="breadcrumb-sep">/</span>
+              <span className="breadcrumb-current">My Orders</span>
+            </nav>
+          </div>
 
           {/* Header */}
           <header className="my-orders-header">
             <div className="my-orders-eyebrow">INSTITUTIONAL BUYER PORTAL</div>
             <h1 className="my-orders-title">My Orders &amp; Live Status Tracker</h1>
+            <div className="my-orders-heading-rule" aria-hidden="true" />
             <p className="my-orders-subtitle">
-              Track hospital and institutional surgical product requests linked to your verified Google email address.
+              Track your institutional surgical product requests and live dispatch status.
             </p>
-            <div className="gold-accent-line" />
           </header>
 
           {/* Loading session */}
@@ -149,26 +149,20 @@ export default function MyOrders() {
           ) : !isCustomerAuthenticated ? (
             /* Sign-In Prompt Card */
             <div className="my-orders-signin-card" id="my-orders-signin-card">
-              <div className="my-orders-signin-badge">Google OAuth 2.0 Verified Access</div>
               <h2>Sign in to Track Your Orders</h2>
-              <p>
-                Sign in with the Gmail or Google Workspace account you used when placing your
-                institutional order request to view real-time status updates, batch allocation progress,
-                and dispatch notes.
-              </p>
+              <p>Sign in with the Google account used for your order.</p>
 
               <div className="my-orders-signin-cta-wrap">
                 <GoogleSignInButton label="Sign in with Google" />
               </div>
 
               <div className="my-orders-signin-footnote">
-                Placed an order as a guest earlier? Sign in with the exact same email address and your
-                past orders will appear automatically.
+                Guest orders placed with the same email link automatically.
               </div>
 
-              <div style={{ marginTop: '20px' }}>
+              <div style={{ marginTop: '18px' }}>
                 <Link to="/products" className="my-orders-browse-link">
-                  ← Browse Surgical &amp; Medical Products
+                  ← Browse Products
                 </Link>
               </div>
             </div>
