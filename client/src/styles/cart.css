@@ -221,40 +221,6 @@
   right: calc(24px + env(safe-area-inset-right, 0px));
   z-index: 1039;
   pointer-events: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.floating-my-orders-pill {
-  pointer-events: auto;
-  height: 44px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: rgba(20, 24, 21, 0.94);
-  color: #fbf9f4;
-  border: 1.5px solid #c5a059;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2), 0 2px 8px rgba(197, 160, 89, 0.2);
-  backdrop-filter: blur(12px);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  text-decoration: none;
-  font-family: var(--font-brand, 'Poppins', sans-serif);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.2s ease,
-              background 0.2s ease;
-}
-
-.floating-my-orders-pill:hover {
-  transform: translateY(-2px);
-  background: #000000;
-  color: #ffffff;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.26), 0 0 16px rgba(197, 160, 89, 0.38);
 }
 
 /* Buyer Auth Bar inside Cart Drawer */

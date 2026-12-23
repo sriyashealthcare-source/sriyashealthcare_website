@@ -1,16 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import { NavLink, Link, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useHomepageScroll } from '../../context/HomepageScrollContext';
 import { useContactInfo } from '../../context/ContactContext';
+import { useCustomerAuth } from '../../context/CustomerAuthContext';
 import { SRIYAS_EMBLEM_URL } from '../../utils/cloudinaryAssets';
 import { resolveAssetUrl } from '../../utils/session';
 import { COMPANY_CONTACT } from '../../constants/contact';
 
 export default function Navbar() {
   const { primaryPhone, primaryEmail } = useContactInfo();
+  const { customer, isCustomerAuthenticated, signOutCustomer } = useCustomerAuth();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [avatarImgFailed, setAvatarImgFailed] = useState(false);
+  const accountMenuRef = useRef(null);
   const location = useLocation();
+  const navigate = useNavigate();
   const {
     isHomepage,
     isMorphEnabled,
@@ -30,10 +36,35 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile drawer whenever route changes or Escape is pressed
+  // Close mobile drawer & account dropdown whenever route changes
   useEffect(() => {
     setMobileMenuOpen(false);
+    setAccountMenuOpen(false);
   }, [location.pathname, location.hash]);
+
+  // Reset avatar fallback flag if Google picture changes
+  useEffect(() => {
+    setAvatarImgFailed(false);
+  }, [customer?.picture]);
+
+  // Close desktop account dropdown on outside click or Escape
+  useEffect(() => {
+    if (!accountMenuOpen) return undefined;
+    const handleOutsideClick = (e) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === 'Escape') setAccountMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [accountMenuOpen]);
 
   // Lock background scrolling and add active class to body when mobile drawer is open
   useEffect(() => {
@@ -65,6 +96,20 @@ export default function Navbar() {
 
   const isProductsActive =
     location.pathname.startsWith('/products') || location.pathname.startsWith('/product/');
+  const isMyOrdersActive = location.pathname.startsWith('/my-orders');
+
+  const buyerInitials = (customer?.name || customer?.email || 'U')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join('');
+
+  const handleNavbarSignOut = async () => {
+    setAccountMenuOpen(false);
+    setMobileMenuOpen(false);
+    await signOutCustomer();
+  };
 
   const isHeroTopTransparent = isHomepage && scrollProgress < 0.60 && !mobileMenuOpen;
   const isEmblemDocked = !isHomepage || scrollProgress >= 0.985;
@@ -184,6 +229,103 @@ export default function Navbar() {
               Contact
             </NavLink>
           </li>
+
+          {/* Customer Login / Profile Avatar Icon immediately after CONTACT */}
+          <li className="nav-account-item" ref={accountMenuRef}>
+            {isCustomerAuthenticated && customer ? (
+              <>
+                <button
+                  type="button"
+                  id="nav-account-trigger"
+                  className={`nav-account-trigger is-signed-in ${
+                    accountMenuOpen || isMyOrdersActive ? 'is-active' : ''
+                  }`}
+                  onClick={() => setAccountMenuOpen((prev) => !prev)}
+                  aria-haspopup="menu"
+                  aria-expanded={accountMenuOpen}
+                  aria-label={`Account menu for ${customer.name || customer.email}`}
+                  title={`${customer.name || customer.email} — My Orders`}
+                >
+                  {customer.picture && !avatarImgFailed ? (
+                    <img
+                      src={customer.picture}
+                      alt={customer.name || 'Account'}
+                      className="nav-account-avatar-img"
+                      referrerPolicy="no-referrer"
+                      onError={() => setAvatarImgFailed(true)}
+                    />
+                  ) : (
+                    <span className="nav-account-initials" aria-hidden="true">
+                      {buyerInitials}
+                    </span>
+                  )}
+                </button>
+
+                {accountMenuOpen && (
+                  <div
+                    id="nav-account-dropdown"
+                    className="nav-account-dropdown"
+                    role="menu"
+                    aria-label="Customer account menu"
+                  >
+                    <div className="nav-account-dropdown-header">
+                      <div className="nav-account-dropdown-name">{customer.name}</div>
+                      <div className="nav-account-dropdown-email">{customer.email}</div>
+                      <span className="nav-account-verified-tag">✓ Google Verified</span>
+                    </div>
+                    <div className="nav-account-dropdown-actions">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        id="nav-dropdown-my-orders"
+                        className="nav-account-dropdown-btn"
+                        onClick={() => {
+                          setAccountMenuOpen(false);
+                          navigate('/my-orders');
+                        }}
+                      >
+                        <span aria-hidden="true">📋</span>
+                        <span>My Orders / Order History</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        id="nav-dropdown-signout"
+                        className="nav-account-dropdown-btn is-signout"
+                        onClick={handleNavbarSignOut}
+                      >
+                        <span aria-hidden="true">↪</span>
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <Link
+                to="/my-orders"
+                id="nav-account-trigger"
+                className={`nav-account-trigger ${isMyOrdersActive ? 'is-active' : ''}`}
+                aria-label="Sign In / My Orders"
+                title="Sign In / My Orders"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.85"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </Link>
+            )}
+          </li>
         </ul>
 
         {/* Tablet & Mobile Hamburger Button */}
@@ -298,6 +440,77 @@ export default function Navbar() {
               </NavLink>
             </li>
           </ul>
+
+          {/* Mobile Buyer Account / My Orders Section */}
+          <div className="mobile-nav-account-box">
+            {isCustomerAuthenticated && customer ? (
+              <>
+                <div className="mobile-nav-account-user">
+                  {customer.picture && !avatarImgFailed ? (
+                    <img
+                      src={customer.picture}
+                      alt={customer.name || 'Account'}
+                      className="nav-account-avatar-img"
+                      referrerPolicy="no-referrer"
+                      onError={() => setAvatarImgFailed(true)}
+                    />
+                  ) : (
+                    <span className="nav-account-initials" aria-hidden="true">
+                      {buyerInitials}
+                    </span>
+                  )}
+                  <div style={{ minWidth: 0 }}>
+                    <div className="mobile-nav-account-name">{customer.name}</div>
+                    <div className="mobile-nav-account-email">{customer.email}</div>
+                  </div>
+                </div>
+                <div className="mobile-nav-account-actions">
+                  <Link
+                    to="/my-orders"
+                    onClick={closeMenu}
+                    className="mobile-nav-orders-btn"
+                    id="mobile-nav-my-orders"
+                  >
+                    My Orders / Order History
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleNavbarSignOut}
+                    className="mobile-nav-signout-btn"
+                    id="mobile-nav-signout"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              </>
+            ) : (
+              <Link
+                to="/my-orders"
+                onClick={closeMenu}
+                className={`mobile-nav-link ${isMyOrdersActive ? 'active' : ''}`}
+                id="mobile-nav-signin"
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <span>Sign In / My Orders</span>
+                </span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            )}
+          </div>
 
           <div className="mobile-nav-contact-quick">
             <a

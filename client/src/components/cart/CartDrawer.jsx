@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useCustomerAuth } from '../../context/CustomerAuthContext';
 import { orderService } from '../../services/orderService';
@@ -320,19 +320,8 @@ export default function CartDrawer() {
 
   return (
     <>
-      {/* Floating My Orders & Order List Triggers (Strictly on /products/* and /contact ONLY) */}
+      {/* Floating Cart / Order List Trigger (positioned cleanly above existing bottom-right FABs) */}
       <div className="floating-cart-anchor">
-        <Link
-          to="/my-orders"
-          id="floating-my-orders-btn"
-          className="floating-my-orders-pill"
-          aria-label="Track My Orders"
-          title="My Orders & Status Tracker"
-        >
-          <span aria-hidden="true">📋</span>
-          <span>My Orders</span>
-        </Link>
-
         <button
           type="button"
           id="floating-order-cart-btn"
